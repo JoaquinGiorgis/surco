@@ -59,7 +59,9 @@ export default function Landing() {
     return () => { removeEventListener("scroll", on); removeEventListener("resize", on); };
   }, []);
   useEffect(() => {
-    fetch("/api/sim/demo?scenario=nino").then((r) => r.json()).then((d) => d.days?.length && setDays(d.days)).catch(() => {});
+    // pronóstico real; si en 16 días no se corta nada, la historia del hero usa la réplica de abril 2024
+    const sim = (q: string) => fetch(`/api/sim/demo${q}`).then((r) => r.json()).then((d) => (d.days ?? []) as typeof days);
+    sim("").then((d) => (d.some((x) => blocked(x.status)) ? d : sim("?scenario=nino"))).then((d) => d.length && setDays(d)).catch(() => {});
     fetch("/api/enso").then((r) => r.json()).then(setOni).catch(() => {});
     fetch("/api/schedule").then((r) => r.json()).then((d) => d.summary && setSum(d.summary)).catch(() => {});
   }, []);

@@ -34,21 +34,21 @@ Tu trabajo: convertir eso en un plan de acción para esta semana que un dueño d
 - Pensá en lo que de verdad le duele: camiones parados (estadía FeTrA ≈ $216.000 por día por camión), turnos STOP perdidos en puerto, grano que queda en el campo y pierde calidad.
 - Si la flota no alcanza antes del corte, decilo y proponé alternativas concretas (silo bolsa en loma, sumar fleteros, priorizar).
 - Castellano rioplatense, directo, sin jerga innecesaria. Fechas como "lun 30", "jue 03".
-- El escenario de lluvia es la réplica real del evento El Niño de abril 2024 sobre estos caminos; mencionalo una vez como "si se repite abril 2024".`;
+- La lluvia es el pronóstico de los próximos 16 días (Open-Meteo) sobre estos caminos. No hables de escenarios ni de réplicas: es lo que viene.`;
 
 async function buildInput() {
   const [run, pickups, fleet] = await Promise.all([lastRun(), getPickups(), getFleet()]);
   const lotInfo = Object.fromEntries(fleet.clients.flatMap((c) => c.lots.map((l) => [l.id, { cliente: c.farm, productor: c.producer, lote: l.name, cultivo: l.crop, toneladas: l.tonnes, kmTierra: l.dirtKm }])));
   const cuts = (await sql.query(
     `SELECT l.id, to_char(min(s.date) FILTER (WHERE s.status IN ('cortado','anegado')),'YYYY-MM-DD') corte
-     FROM lots l LEFT JOIN road_status s ON s.road_id = ANY(l.access_road_ids) AND s.scenario='nino' GROUP BY l.id`,
+     FROM lots l LEFT JOIN road_status s ON s.road_id = ANY(l.access_road_ids) AND s.scenario='base' GROUP BY l.id`,
   )) as { id: string; corte: string | null }[];
   const rain = (await sql.query(
-    `SELECT to_char(date,'YYYY-MM-DD') date, round(avg(rain_nino_mm),1)::float8 mm FROM weather_days GROUP BY date ORDER BY date`,
+    `SELECT to_char(date,'YYYY-MM-DD') date, round(avg(rain_mm),1)::float8 mm FROM weather_days GROUP BY date ORDER BY date`,
   )) as { date: string; mm: number }[];
   return {
     hoy: run?.dates[0],
-    escenario: run?.scenario,
+    escenario: { label: "Pronóstico 16 días", source: "Open-Meteo" },
     elNino: { oni: run?.oni, temporada: run?.season },
     resumenSistema: run && { toneladasEnJuego: run.tonnesAtStake, toneladasQueNoLlegan: run.tonnesAtRisk, usdEnJuego: run.usdAtStake, retirosAdelantados: run.movedPickups, diaCritico: run.criticalDate && dayLabel(run.criticalDate), kmCortadosDiaCritico: run.cutRoadsKm },
     lluviaPromedioPorDia: rain.map((r, i) => ({ dia: i, fecha: dayLabel(r.date), mm: r.mm })),

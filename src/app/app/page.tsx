@@ -102,7 +102,12 @@ export default function PanelDelDia() {
             : <>Pronóstico real: {fmtMm(network[rainIdx]?.rainMm ?? 0)} mm como máximo. Los caminos de tierra aguantan.</>}
         </p>
         <div className="grid grid-cols-2 gap-2.5">
-          {critical ? (
+          {!roads.length ? (
+            <>
+              <div className="h-[86px] animate-pulse rounded-card bg-white/6 motion-reduce:animate-none" />
+              <div className="h-[86px] animate-pulse rounded-card bg-white/6 motion-reduce:animate-none" />
+            </>
+          ) : critical ? (
             <>
               <KPI label="Sin plan quedan adentro" value={`${fmtT(summary?.tonnesAtRisk ?? 0)} t`} hint={`${atRisk.length} lotes`} tone="warn" />
               <KPI label="En riesgo" value={`US$${(stakeUsd / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })}M`} hint="valor del grano a sacar" tone="nino" />

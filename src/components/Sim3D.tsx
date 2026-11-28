@@ -604,7 +604,8 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         const wait = (ms: number) => new Promise<null>((res) => setTimeout(() => res(null), ms));
         const p0 = path.pts[0];
         drive.camH = bearing(p0, path.pts[Math.min(path.pts.length - 1, 4)]);
-        if (tileset) {
+        // con el modo estricto de dev el tileset puede quedar destruido entre montajes
+        if (tileset && !destroyed && tileset.loadProgress && tileset.allTilesLoaded) {
           let maxN = 1;
           const offP = tileset.loadProgress.addEventListener((pending: number, processing: number) => {
             const n = pending + processing;

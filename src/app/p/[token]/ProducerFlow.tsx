@@ -118,7 +118,7 @@ function Flow({ data, token, step, setStep, reload }: { data: ProducerData; toke
   const [otherOpen, setOtherOpen] = useState(() => !!lot.harvestReady && lot.harvestReady > today && !nextDays.includes(lot.harvestReady));
 
   const cut = data.forecast.find((d) => d.roadStatus === "cortado" || d.roadStatus === "anegado");
-  const wettest = data.forecast.reduce<Day | null>((m, d) => (!m || d.rainNinoMm > m.rainNinoMm ? d : m), null);
+  const wettest = data.forecast.reduce<Day | null>((m, d) => (!m || d.rainMm > m.rainMm ? d : m), null);
   const ha = Math.round(drawn ? hectares(ring) : lot.hectares);
 
   // Encuadre: el lote tiene que quedar arriba de la tarjeta inferior
@@ -228,13 +228,13 @@ function Flow({ data, token, step, setStep, reload }: { data: ProducerData; toke
                 Marcá tu lote para que te retiremos el {cropName(crop)} antes de las lluvias
               </h1>
               <p className="mt-3 text-[15px] leading-snug text-on-dark/68">
-                Viene lluvia fuerte por El Niño{cut ? ` y tu camino de tierra se corta el ${shortDay(cut.date).toLowerCase()}` : ""}. Con tu lote marcado armamos el retiro a tiempo.
+                Viene lluvia fuerte{cut ? ` y tu camino de tierra se corta el ${shortDay(cut.date).toLowerCase()}` : ""}. Con tu lote marcado armamos el retiro a tiempo.
               </p>
               <div className="mt-3.5 flex flex-wrap gap-2">
-                {wettest && wettest.rainNinoMm > 0 && (
+                {wettest && wettest.rainMm > 0 && (
                   <span className="inline-flex h-[26px] items-center gap-1.5 rounded-full border border-water/60 bg-water/16 px-2.5 text-[11px] font-bold uppercase tracking-[0.08em]">
                     <Droplet size={13} strokeWidth={2.75} className="text-water" aria-hidden />
-                    {Math.round(wettest.rainNinoMm)} mm · {shortDay(wettest.date)}
+                    {Math.round(wettest.rainMm)} mm · {shortDay(wettest.date)}
                   </span>
                 )}
                 {cut && <StatusPill status={cut.roadStatus} label={`Corta ${shortDay(cut.date)}`} />}
