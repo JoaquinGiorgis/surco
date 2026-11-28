@@ -18,8 +18,8 @@
             "name": "Lote 4",
             "hectares": 186,
             "crop": "trigo",
-            "cropSource": "satellite",
-            "cropConfidence": 0.88,
+            "cropSource": "manual",
+            "cropConfidence": null,
             "tonnes": 1210,
             "harvestReady": "2026-11-30",
             "ring": [

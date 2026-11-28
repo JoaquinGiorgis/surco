@@ -14,7 +14,7 @@ type Producer = {
 };
 
 const CROP: Record<string, string> = { trigo: "Trigo", soja: "Soja", maiz: "Maíz", girasol: "Girasol" };
-const SOURCE: Record<string, string> = { inta: "INTA", satellite: "satélite", manual: "manual" };
+const SOURCE: Record<string, string> = { inta: "INTA", satellite: "satélite", manual: "declarado" };
 const fmt = (n: number, d = 0) => n.toLocaleString("es-AR", { maximumFractionDigits: d });
 const low = (iso: string) => shortDay(iso).toLowerCase();
 

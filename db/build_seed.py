@@ -239,7 +239,7 @@ for idx, (cid, producer, farm, token, crop, yld, ready) in enumerate(CLIENTS):
     cen = (sum(p[0] for p in ring) / 4, sum(p[1] for p in ring) / 4)
     chosen.append(cen)
     lots.append(dict(id=f"lote-{idx + 1}", client=cid, name=f"Lote {[4, 2, 7, 1, 3, 9, 5, 6][idx]}", crop=crop,
-                     source=("satellite" if idx % 2 == 0 else "inta"), conf=round(random.uniform(0.86, 0.97), 2),
+                     source="manual", conf=None,  # cultivo declarado; el satélite (/api/crop) lo verifica a pedido
                      ha=round(ha, 1), yld=yld, tonnes=round(ha * yld, -1), ready=ready, roads=seq,
                      km=round(km or 0, 2), dirt=round(dirt or 0, 2), ring=ring))
 
@@ -263,7 +263,7 @@ for cid, producer, farm, token, *_ in CLIENTS:
     out.append(f"INSERT INTO clients VALUES ({q(cid)},'pampa',{q(producer)},{q(farm)},NULL,{q(token)});")
 for l in lots:
     arr = "ARRAY[" + ",".join(str(x) for x in l["roads"]) + "]::bigint[]" if l["roads"] else "'{}'::bigint[]"
-    out.append(f"INSERT INTO lots VALUES ({q(l['id'])},{q(l['client'])},{q(l['name'])},{q(l['crop'])},{q(l['source'])},{l['conf']},{l['ha']},{l['yld']},{l['tonnes']},{q(l['ready'])},{arr},{l['km']},{l['dirt']},{wkt_poly(l['ring'])});")
+    out.append(f"INSERT INTO lots VALUES ({q(l['id'])},{q(l['client'])},{q(l['name'])},{q(l['crop'])},{q(l['source'])},{'NULL' if l['conf'] is None else l['conf']},{l['ha']},{l['yld']},{l['tonnes']},{q(l['ready'])},{arr},{l['km']},{l['dirt']},{wkt_poly(l['ring'])});")
 out.append("COMMIT;")
 open(os.path.join(ROOT, "db", "seed.sql"), "w").write("\n".join(out) + "\n")
 
