@@ -2,6 +2,7 @@
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
+import { Reports } from "./Reports";
 import { RoadCallout } from "./RoadCallout";
 import { useSurco } from "./SurcoProvider";
 
@@ -49,7 +50,7 @@ export default function AppMap() {
       m.addLayer({ id: "places", type: "circle", source: "places", paint: { "circle-radius": ["match", ["get", "kind"], "base", 7, "puerto", 6, 4], "circle-color": ["match", ["get", "kind"], "base", "#3CCB4E", "puerto", "#6FB7FF", "acopio", "#D9B44A", "#ffffff"], "circle-stroke-color": "#0A0D0A", "circle-stroke-width": 1.5 } });
       // capa invisible y ancha para tocar caminos de tierra fácil → callout (rescatado del PR #27 de Valentino)
       m.addLayer({ id: "roads-hit", type: "line", source: "roads", filter: ["!=", ["get", "surface"], "asfalto"], paint: { "line-width": 14, "line-opacity": 0 } }, "lots-fill");
-      m.on("click", "roads-hit", (e) => { const id = Number(e.features?.[0]?.properties?.id); if (id) setPicked({ id, lngLat: [e.lngLat.lng, e.lngLat.lat] }); });
+      m.on("click", "roads-hit", (e) => { if (m.getCanvas().dataset.picking || (m.getLayer("reports") && m.queryRenderedFeatures(e.point, { layers: ["reports"] }).length)) return; const id = Number(e.features?.[0]?.properties?.id); if (id) setPicked({ id, lngLat: [e.lngLat.lng, e.lngLat.lat] }); });
       m.on("mouseenter", "roads-hit", () => (m.getCanvas().style.cursor = "pointer"));
       m.on("mouseleave", "roads-hit", () => (m.getCanvas().style.cursor = ""));
       m.on("click", "lots-fill", (e) => { const id = e.features?.[0]?.properties?.id; if (id) setSelectedLot(String(id)); });
@@ -102,6 +103,7 @@ export default function AppMap() {
     <>
       {/* MapLibre le pone `.maplibregl-map { position: relative }` al contenedor: el absoluto va en un wrapper */}
       <div className="absolute inset-0"><div ref={el} className="h-full w-full" /></div>
+      {mapObj && <Reports map={mapObj} />}
       {picked && pickedRoad && mapObj && (
         <RoadCallout map={mapObj} road={pickedRoad} lngLat={picked.lngLat} day={day} accessOf={accessOf} onClose={() => setPicked(null)} />
       )}
