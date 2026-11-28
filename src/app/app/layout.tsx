@@ -1,5 +1,5 @@
 "use client";
-import { Box, CalendarDays, Map as MapIcon, Route, Sparkles, Users } from "lucide-react";
+import { Box, CalendarDays, Map as MapIcon, Route, Users } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,7 +16,6 @@ const NAV = [
   { href: "/app/rutas", label: "Rutas", icon: Route },
   { href: "/app/clientes", label: "Clientes y lotes", icon: Users },
   { href: "/3d", label: "Simulación 3D", icon: Box },
-  { href: "/app/plan", label: "Plan IA", icon: Sparkles },
 ];
 
 /** Shell de la app (Figma 01 · Panel del día): mapa satelital persistente + sidebar + barra superior. */

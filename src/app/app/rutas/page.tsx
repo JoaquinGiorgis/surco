@@ -1,10 +1,11 @@
 "use client";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MlMap, Marker } from "maplibre-gl";
-import { ChevronLeft, ChevronRight, Clock, Route as RouteIcon, Send, TriangleAlert } from "lucide-react";
+import { Box, ChevronLeft, ChevronRight, Clock, Route as RouteIcon, Send, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { StatusPill, shortDay } from "@/components/ui";
 import type { LngLat, Pickup } from "@/lib/logistics";
+import Route3DModal from "../Route3DModal";
 import { type RoadFeature, useSurco } from "../SurcoProvider";
 
 /** Figma "03 · Ruta del día": la ruta sugerida (sin tramos cortados) vs la más corta, para un camión y un día. */
@@ -33,8 +34,11 @@ const truckNo = (id: string) => id.replace(/\D/g, "").padStart(2, "0");
 const latlng = (p: LngLat) => `${p[1].toFixed(5)},${p[0].toFixed(5)}`;
 
 export default function RutaDelDia() {
-  const { fleet, pickups, day, setDay, dates, scenario, roads } = useSurco();
+  const { fleet, pickups, day, setDay, dates, scenario, roads, accessStatus } = useSurco();
   const [truckId, setTruckId] = useState<string | null>(null);
+  const [clientId, setClientId] = useState<string | null>(null);
+  const [pickedRoute, setPickedRoute] = useState<string | null>(null);
+  const [show3d, setShow3d] = useState(false);
   const [res, setRes] = useState<{ key: string; data: RouteRes | null; error: string | null } | null>(null);
 
   // si el día elegido no tiene retiros, saltamos al primer día que tenga
@@ -48,7 +52,11 @@ export default function RutaDelDia() {
   }, [dates, pickups, day, setDay]);
 
   const date = dates[day] ?? "";
-  const dayPickups = useMemo(() => pickups.filter((p) => p.date === date && p.truckIds.length), [pickups, date]);
+  const allDayPickups = useMemo(() => pickups.filter((p) => p.date === date && p.truckIds.length), [pickups, date]);
+  // cliente elegido (por defecto, el primero con retiro ese día)
+  const activeClient = clientId ?? allDayPickups[0]?.clientId ?? fleet?.clients[0]?.id ?? null;
+  const client = fleet?.clients.find((c) => c.id === activeClient);
+  const dayPickups = useMemo(() => allDayPickups.filter((p) => p.clientId === activeClient), [allDayPickups, activeClient]);
   const trucks = useMemo(() => {
     const ids = [...new Set(dayPickups.flatMap((p) => p.truckIds))].sort();
     return ids.map((id) => fleet?.trucks.find((t) => t.id === id) ?? { id, plate: "", driver: "", capacityT: 30 });
@@ -56,9 +64,11 @@ export default function RutaDelDia() {
   const activeTruck = truckId && trucks.some((t) => t.id === truckId) ? truckId : trucks[0]?.id ?? null;
   const pickup: Pickup | undefined = dayPickups.find((p) => activeTruck && p.truckIds.includes(activeTruck));
   const truck = trucks.find((t) => t.id === activeTruck);
-  const lot = useMemo(() => fleet?.clients.flatMap((c) => c.lots.map((l) => ({ ...l, farm: c.farm }))).find((l) => l.id === pickup?.lotId), [fleet, pickup]);
+  // sin retiro ese día para el cliente: igual mostramos la ruta de referencia a su primer lote
+  const lotId = pickup?.lotId ?? client?.lots[0]?.id ?? null;
+  const lot = useMemo(() => fleet?.clients.flatMap((c) => c.lots.map((l) => ({ ...l, farm: c.farm }))).find((l) => l.id === lotId), [fleet, lotId]);
 
-  const key = pickup ? `lot=${pickup.lotId}&dest=${pickup.destinationId}&date=${pickup.date}&scenario=${scenario}` : "";
+  const key = lotId && date ? `lot=${lotId}${pickup ? `&dest=${pickup.destinationId}` : ""}&date=${date}&scenario=${scenario}` : "";
   useEffect(() => {
     if (!key) return;
     const ac = new AbortController();
@@ -74,10 +84,13 @@ export default function RutaDelDia() {
   const loadingRoute = !!key && res?.key !== key;
   const error = res?.key === key ? res.error : null;
 
-  const rec = route?.recommended;
+  const sugg = route?.recommended;
   // segunda tarjeta: la más corta si no es la sugerida, si no la otra alternativa
   const other = route ? (route.shortest.id !== route.recommended.id ? route.shortest : route.alternatives.find((a) => a.id !== route.recommended.id) ?? null) : null;
   const otherIsShortest = !!route && !!other && other.id === route.shortest.id;
+  // ruta elegida (tocando la tarjeta): se resalta en el mapa y es la que se manda al chofer
+  const rec = pickedRoute && other && pickedRoute === other.id ? other : sugg;
+  const pickedAlt = !!rec && !!sugg && rec.id !== sugg.id;
 
   // horario: salimos de la base para llegar al lote cuando abre la ventana
   const times = useMemo(() => {
@@ -120,7 +133,11 @@ export default function RutaDelDia() {
 
   return (
     <>
-      <RouteMap roads={roads} day={day} route={route} />
+      <RouteMap roads={roads} day={day} route={route} selectedId={rec?.id ?? null} />
+      {show3d && client && lot && (
+        <Route3DModal token={client.token} lotId={lot.id} title={`${lot.farm} · ${lot.name}`} day={day} dates={dates}
+          statusOf={(i) => accessStatus(lot.id, i)} onDay={setDay} onClose={() => setShow3d(false)} />
+      )}
 
       <section className="glass-dark pointer-events-auto absolute bottom-4 left-[264px] top-[92px] flex w-[420px] flex-col gap-3.5 overflow-y-auto rounded-panel px-5 pb-4 pt-5" aria-label="Ruta del día">
         <div className="flex items-center gap-2">
@@ -132,8 +149,22 @@ export default function RutaDelDia() {
           </div>
         </div>
 
+        {fleet && (
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-on-dark/68">Cliente</span>
+            <select value={activeClient ?? ""} onChange={(e) => { setClientId(e.target.value); setTruckId(null); setPickedRoute(null); }}
+              className="h-10 rounded-card border border-white/16 bg-ink-900/70 px-3 text-[14px] font-bold text-on-dark focus-visible:outline-2 focus-visible:outline-grass-500">
+              {fleet.clients.map((c) => {
+                const has = allDayPickups.some((p) => p.clientId === c.id);
+                return <option key={c.id} value={c.id}>{c.farm} · {c.producer}{has ? " · retiro hoy" : ""}</option>;
+              })}
+            </select>
+          </label>
+        )}
+
         <h2 className="text-[24px] font-bold leading-[1.1] tracking-display">
-          {pickup ? <>Camión {truckNo(activeTruck ?? "")} → {lot?.farm ?? pickup.lotId} → {pickup.destinationName}</> : dates.length ? "Sin retiros este día" : "Cargando…"}
+          {pickup ? <>Camión {truckNo(activeTruck ?? "")} → {lot?.farm ?? pickup.lotId} → {pickup.destinationName}</>
+            : lot ? <>Base → {lot.farm} · {lot.name}</> : dates.length ? "Sin lotes" : "Cargando…"}
         </h2>
 
         {trucks.length > 0 && (
@@ -148,18 +179,19 @@ export default function RutaDelDia() {
         )}
         {truck?.driver && <p className="-mt-1.5 text-[13px] text-on-dark/68">{truck.driver} · {truck.plate}{pickup ? ` · ${pickup.tonnes} t en ${pickup.truckIds.length} camiones` : ""}</p>}
 
-        {!pickup && dates.length > 0 && <p className="text-[14px] text-on-dark/68">Elegí otro día: no hay retiros programados el {date ? shortDay(date).toLowerCase() : ""}.</p>}
+        {!pickup && lot && dates.length > 0 && <p className="text-[14px] text-on-dark/68">No hay retiro programado para este cliente el {date ? shortDay(date).toLowerCase() : ""}: te mostramos la ruta de referencia al lote.</p>}
         {loadingRoute && <p className="text-[14px] text-on-dark/68">Calculando ruta…</p>}
         {error && <p className="rounded-card border border-cut/50 bg-cut/10 px-3 py-2 text-[13px]">{error}</p>}
 
         {route && rec && (
           <>
-            <div className="grid grid-cols-2 gap-2.5">
-              <RouteCard title="Sugerida" opt={rec} accent />
-              {other ? <RouteCard title={otherIsShortest ? "Más corta" : "Alternativa"} opt={other} /> : (
+            <div className="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Elegí la ruta">
+              {sugg && <RouteCard title="Sugerida" opt={sugg} selected={rec.id === sugg.id} onSelect={() => setPickedRoute(null)} />}
+              {other ? <RouteCard title={otherIsShortest ? "Más corta" : "Alternativa"} opt={other} alt selected={rec.id === other.id} onSelect={() => setPickedRoute(other.id)} /> : (
                 <div className="rounded-card border border-white/12 bg-ink-900/45 px-3.5 py-3 text-[13px] text-on-dark/68">La sugerida ya es la más corta.</div>
               )}
             </div>
+            {pickedAlt && <p className="-mt-1 text-[12px] text-warn">Ruta alternativa marcada en naranja en el mapa. {rec.cutKm > 0 ? "Ojo: pasa por tramos cortados ese día." : ""}</p>}
             {route.fallback && <p className="text-[12px] text-on-dark/68">El ruteador público no respondió: distancia estimada en línea recta.</p>}
 
             {times && (
@@ -182,37 +214,46 @@ export default function RutaDelDia() {
               </div>
             )}
 
-            <div className="mt-auto pt-1">
-              <a href={`https://wa.me/?text=${encodeURIComponent(waText)}`} target="_blank" rel="noreferrer"
+            <div className="mt-auto flex flex-col gap-2 pt-1">
+              {client && lot && (
+                <button type="button" onClick={() => setShow3d(true)}
+                  className="glass-clear flex h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-[15px] font-bold hover:bg-white/10">
+                  <Box size={17} aria-hidden />Ver recorrido 3D
+                </button>
+              )}
+              {pickup && <a href={`https://wa.me/?text=${encodeURIComponent(waText)}`} target="_blank" rel="noreferrer"
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-grass-500 px-5 text-[15px] font-bold tracking-title text-ink-900 hover:brightness-110">
                 <Send size={17} aria-hidden />Mandar ruta al chofer
-              </a>
+              </a>}
             </div>
           </>
         )}
       </section>
 
       <div className="glass-clear pointer-events-auto absolute bottom-4 right-4 flex flex-col gap-1.5 rounded-card px-3.5 py-2.5 text-[12px]" aria-label="Referencias">
-        <span className="flex items-center gap-2"><i className="h-1 w-6 rounded bg-grass-500 shadow-[0_0_8px_#3ccb4e]" />Sugerida</span>
-        <span className="flex items-center gap-2"><i className="h-0 w-6 border-t-2 border-dashed border-cut" />Más corta / alternativa</span>
+        <span className="flex items-center gap-2"><i className="h-1 w-6 rounded bg-grass-500 shadow-[0_0_8px_#3ccb4e]" />Sugerida (elegida)</span>
+        <span className="flex items-center gap-2"><i className="h-1 w-6 rounded bg-warn shadow-[0_0_8px_#e89b00]" />Alternativa (elegida)</span>
+        <span className="flex items-center gap-2"><i className="h-0 w-6 border-t-2 border-dashed border-white/70" />La otra opción</span>
         <span className="flex items-center gap-2"><i className="h-0 w-6 border-t-2 border-dotted border-white/80" />Desde la base</span>
       </div>
     </>
   );
 }
 
-function RouteCard({ title, opt, accent = false }: { title: string; opt: RouteOpt; accent?: boolean }) {
+function RouteCard({ title, opt, alt = false, selected, onSelect }: { title: string; opt: RouteOpt; alt?: boolean; selected: boolean; onSelect: () => void }) {
+  const accent = selected;
   const pill = opt.cutKm > 0 ? { status: "cortado" as const, label: "Cortada hoy" }
     : opt.firstCutDate ? { status: "riesgo" as const, label: `Corta ${shortDay(opt.firstCutDate).toLowerCase()}` }
     : { status: "ok" as const, label: "Sin corte" };
   return (
-    <article className={`flex flex-col gap-2 rounded-card border px-3.5 py-3 ${accent ? "border-grass-500/70 bg-grass-500/10" : "border-white/12 bg-ink-900/45"}`}>
-      <p className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] ${accent ? "text-grass-500" : "text-on-dark/80"}`}><RouteIcon size={13} aria-hidden />{title}</p>
+    <button type="button" role="radio" aria-checked={selected} onClick={onSelect}
+      className={`flex flex-col gap-2 rounded-card border px-3.5 py-3 text-left transition hover:bg-white/6 focus-visible:outline-2 focus-visible:outline-grass-500 ${accent ? (alt ? "border-warn/80 bg-warn/12" : "border-grass-500/70 bg-grass-500/10") : "border-white/12 bg-ink-900/45"}`}>
+      <p className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] ${accent ? (alt ? "text-warn" : "text-grass-500") : "text-on-dark/80"}`}><RouteIcon size={13} aria-hidden />{title}{selected ? " · elegida" : ""}</p>
       <p className="font-mono text-[26px] font-bold leading-none tracking-[-0.02em]">{km(opt.km)}<span className="ml-1 text-[13px] text-on-dark/68">km</span></p>
       <p className="text-[13px] text-on-dark/68">{km(opt.dirtKm)} km de tierra</p>
       <p className="flex items-center gap-1 text-[13px] text-on-dark/80"><Clock size={13} aria-hidden />{dur(opt.durationMin)}</p>
       <StatusPill status={pill.status} label={pill.label} className="self-start" />
-    </article>
+    </button>
   );
 }
 
@@ -232,7 +273,7 @@ const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery
 const STATUS_COLOR = ["match", ["get", "s"], "ok", "#3CCB4E", "riesgo", "#E89B00", "cortado", "#E0433F", "anegado", "#4F8FC0", "#3CCB4E"];
 const EMPTY = { type: "FeatureCollection" as const, features: [] };
 
-function RouteMap({ roads, day, route }: { roads: RoadFeature[]; day: number; route: RouteRes | null }) {
+function RouteMap({ roads, day, route, selectedId }: { roads: RoadFeature[]; day: number; route: RouteRes | null; selectedId: string | null }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const markers = useRef<Marker[]>([]);
@@ -261,7 +302,7 @@ function RouteMap({ roads, day, route }: { roads: RoadFeature[]; day: number; ro
         mm.addSource("base-leg", { type: "geojson", data: EMPTY });
         mm.addLayer({ id: "base-leg", type: "line", source: "base-leg", layout: { "line-cap": "round" }, paint: { "line-color": "#ffffff", "line-width": 2, "line-opacity": 0.75, "line-dasharray": [0.5, 2] } });
         mm.addSource("other", { type: "geojson", data: EMPTY });
-        mm.addLayer({ id: "other", type: "line", source: "other", paint: { "line-color": "#E0433F", "line-width": 3, "line-opacity": 0.95, "line-dasharray": [2, 1.5] } });
+        mm.addLayer({ id: "other", type: "line", source: "other", paint: { "line-color": "#ffffff", "line-width": 3, "line-opacity": 0.75, "line-dasharray": [2, 1.5] } });
         mm.addSource("rec", { type: "geojson", data: EMPTY });
         mm.addLayer({ id: "rec-glow", type: "line", source: "rec", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#3CCB4E", "line-width": 14, "line-opacity": 0.35, "line-blur": 6 } });
         mm.addLayer({ id: "rec", type: "line", source: "rec", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#7CF08A", "line-width": 4 } });
@@ -290,8 +331,14 @@ function RouteMap({ roads, day, route }: { roads: RoadFeature[]; day: number; ro
       for (const id of ["rec", "other", "base-leg"]) src(id)?.setData(EMPTY);
       return;
     }
-    const rec = route.recommended;
-    const other = route.shortest.id !== rec.id ? route.shortest : route.alternatives.find((a) => a.id !== rec.id);
+    const sugg = route.recommended;
+    const alt = route.shortest.id !== sugg.id ? route.shortest : route.alternatives.find((a) => a.id !== sugg.id);
+    const pickedAlt = !!alt && selectedId === alt.id;
+    const rec = pickedAlt ? alt! : sugg;
+    const other = pickedAlt ? sugg : alt;
+    // la elegida va resaltada: verde si es la sugerida, naranja si es la alternativa
+    m.setPaintProperty("rec-glow", "line-color", pickedAlt ? "#E89B00" : "#3CCB4E");
+    m.setPaintProperty("rec", "line-color", pickedAlt ? "#FFC266" : "#7CF08A");
     const accessLines = route.access?.geometry.coordinates ?? [];
     src("rec")?.setData({ type: "FeatureCollection", features: [rec.geometry.coordinates, ...accessLines].map((c) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: c } })) });
     src("other")?.setData(other ? { type: "Feature", properties: {}, geometry: other.geometry } : EMPTY);
@@ -317,7 +364,7 @@ function RouteMap({ roads, day, route }: { roads: RoadFeature[]; day: number; ro
       padding: { top: 90, bottom: 60, left: 720, right: 80 }, maxZoom: 13,
       duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1000,
     });
-  }, [route, ready]);
+  }, [route, ready, selectedId]);
 
   return <div className="pointer-events-auto absolute inset-0 z-0"><div ref={el} className="h-full w-full" /></div>;
 }

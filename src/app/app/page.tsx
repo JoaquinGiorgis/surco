@@ -1,6 +1,5 @@
 "use client";
-import { CloudRain, Send, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { CloudRain, Send } from "lucide-react";
 import { useMemo } from "react";
 import { DayCell, KPI, PickupCard, shortDay } from "@/components/ui";
 import type { RoadStatus } from "@/lib/logistics";
@@ -74,7 +73,6 @@ export default function PanelDelDia() {
           })}
         </div>
         <div className="mt-auto flex gap-2 pt-2">
-          <Link href="/app/plan" className="glass-clear flex items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-bold"><Sparkles size={16} />Plan IA</Link>
           <a href={`https://wa.me/?text=${encodeURIComponent(plan?.mensajeChoferes ?? "Plan de retiros de la semana")}`} target="_blank" rel="noreferrer"
             className="flex flex-1 items-center justify-center gap-2 rounded-full bg-grass-500 px-4 py-2.5 text-[14px] font-bold text-ink-900"><Send size={16} />Mandar a choferes</a>
         </div>
