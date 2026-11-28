@@ -11,6 +11,23 @@ Base de la API: `Config.apiBaseURL` (`https://surco-silk.vercel.app`). Todo es J
 - En `RootView`: si hay `driverTruckId`, mostrá `DriverRootView` en lugar del `TabView` del productor.
 - En la pestaña "Viaje" del chofer, un menú (`ellipsis.circle` arriba a la derecha) con "Cambiar camión" y "Salir del modo chofer" (borra `driverTruckId` y vuelve al onboarding).
 
+## 1.1 Cambiar de cuenta en un toque (para la demo)
+
+Sin desloguearse ni volver al onboarding: la app recuerda varias cuentas y se cambia entre ellas al instante.
+
+- **Modelo** `Account` (`Codable`, `Identifiable`): `id` (UUID), `kind` (`.productor` | `.chofer`), `code` (token del productor o id del camión), `name` (ej. "Roberto Cagnoli" o "Carlos Medina"), `subtitle` (ej. "La Celina · productor" o "Camión t01 · AB 507 FZ"). Guardá la lista y la cuenta activa en `UserDefaults` (`accounts.v1`, `activeAccountId`). `driverTruckId` y el token del productor pasan a derivarse de la cuenta activa.
+- **Cuentas de demo precargadas** la primera vez que se abre la app (además de la que entre por onboarding, sin duplicar):
+  - Productor · **Roberto Cagnoli** · La Celina · código `demo`.
+  - Chofer · **Carlos Medina** · Camión t01.
+  - Chofer · **Jorge Sosa** · Camión t02.
+  Los nombres de los choferes salen de `GET /api/driver/{id}` (`truck.driver`, `truck.plate`); si no hay red, usá estos.
+- **Switcher**: un avatar redondo arriba a la derecha en **todas** las pantallas raíz (productor y chofer), con las iniciales y un puntito de color por tipo (verde productor, amarillo chofer). Tocarlo abre un sheet `.medium` "Cambiar de cuenta" con la lista de cuentas (ícono `person.fill` o `truck.box.fill`, nombre, subtítulo y tilde en la activa) y abajo "Agregar cuenta" (abre el paso del código del onboarding en un sheet y suma la cuenta sin borrar las otras).
+- **Atajo rápido**: mantener apretado el avatar (`contextMenu`) muestra directo las cuentas para cambiar sin abrir el sheet.
+- **Al cambiar**: transición suave (`.spring`, cross-fade de la raíz), háptico `.selection`, la raíz pasa a `DriverRootView` o al `TabView` del productor según `kind`, y se refrescan los datos de esa cuenta. Cada cuenta mantiene su propio caché, así el cambio es instantáneo aunque no haya red. La pestaña elegida en cada cuenta se recuerda.
+- Un banner corto al cambiar: "Ahora sos Carlos Medina · Camión t01" (reusá `BannerView`).
+- Las notificaciones y el widget del productor siguen usando la cuenta productor guardada aunque la activa sea un chofer.
+- Deep link `surco://cuenta/{code}` activa esa cuenta si existe (para saltar desde un QR durante el pitch).
+
 ## 2. Contratos
 
 ### 2.1 `GET /api/driver/{truckId}` (opcional `?pickup={pickupId}` para abrir otro viaje de la agenda)
@@ -140,7 +157,8 @@ Mismo sistema que el resto de la app: fondo `Color.ink`, tarjetas con `glassEffe
   2. Agenda → tocar el viaje a Est. La Esperanza (`r-4`) → estado rojo "No salgas todavía" y el aviso del reporte intransitable.
   3. Reportes → abrir el de La Esperanza, votar "Sigue así" (sube el número).
   4. Reportar uno nuevo con foto de la galería en el empalme → aparece el pin en el mapa y en la lista.
-  5. Salir del modo chofer → vuelve al onboarding; con el código de productor `demo` sigue funcionando como antes.
+  5. Avatar → cambiar a "Roberto Cagnoli · productor" → aparece "Mi lote" al instante, sin onboarding; volver a "Carlos Medina" y la pestaña Viaje sigue donde estaba. Probalo también en modo avión.
+  6. Salir del modo chofer → vuelve al onboarding; con el código de productor `demo` sigue funcionando como antes.
 - Compilá sin warnings nuevos y subí el build a TestFlight.
 
 ## Qué no tocar
