@@ -171,6 +171,6 @@ Mismo sistema que el resto de la app: fondo `Color.ink`, tarjetas con `glassEffe
 
 ## Qué no tocar
 
-- Las pantallas, el modelo y los contratos del modo productor (`/api/producer/...`).
+- Las pantallas, el modelo y los contratos del modo productor (`/api/producer/...`), salvo lo de los puntos 1, 1.1 y 1.2.
 - Widgets y Live Activity del productor.
 - El diseño visual base (colores, tipografías, glass).
