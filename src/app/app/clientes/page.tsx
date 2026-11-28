@@ -26,7 +26,7 @@ export default function ClientesPage() {
 
   return (
     <>
-      <section className="glass-dark pointer-events-auto absolute bottom-4 left-[264px] top-[72px] flex w-[420px] flex-col gap-3.5 rounded-panel px-5 pb-4 pt-5" aria-label="Clientes y lotes">
+      <section className="glass-dark pointer-events-auto absolute bottom-4 right-4 top-4 flex w-[420px] flex-col gap-3.5 rounded-panel px-5 pb-4 pt-5" aria-label="Clientes y lotes">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-grass-500">Clientes y lotes</p>
