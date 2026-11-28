@@ -169,7 +169,7 @@ const countOf = (rs: RouteReport[], s: RouteReport["status"]) => rs.filter((r) =
 
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
-  const scenario = (sp.get("scenario") === "base" ? "base" : "nino") as Scenario;
+  const scenario = (sp.get("scenario") === "nino" ? "nino" : "base") as Scenario;
   const lotId = sp.get("lot");
   const pickupId = sp.get("pickup");
 

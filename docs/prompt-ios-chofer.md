@@ -15,9 +15,9 @@ Base de la API: `Config.apiBaseURL` (`https://surco-silk.vercel.app`). Todo es J
 
 Sin desloguearse ni volver al onboarding: la app recuerda varias cuentas y se cambia entre ellas al instante.
 
-- **Modelo** `Account` (`Codable`, `Identifiable`): `id` (UUID), `kind` (`.productor` | `.chofer`), `code` (token del productor o id del camión), `name` (ej. "Roberto Cagnoli" o "Carlos Medina"), `subtitle` (ej. "La Celina · productor" o "Camión t01 · AB 507 FZ"). Guardá la lista y la cuenta activa en `UserDefaults` (`accounts.v1`, `activeAccountId`). `driverTruckId` y el token del productor pasan a derivarse de la cuenta activa.
+- **Modelo** `Account` (`Codable`, `Identifiable`): `id` (UUID), `kind` (`.productor` | `.chofer`), `code` (token del productor o id del camión), `name` (ej. "Martín Ruiz" o "Carlos Medina"), `subtitle` (ej. "Est. La Esperanza · productor" o "Camión t01 · AB 507 FZ"). Guardá la lista y la cuenta activa en `UserDefaults` (`accounts.v1`, `activeAccountId`). `driverTruckId` y el token del productor pasan a derivarse de la cuenta activa.
 - **Cuentas de demo precargadas** la primera vez que se abre la app (además de la que entre por onboarding, sin duplicar):
-  - Productor · **Roberto Cagnoli** · La Celina · código `demo`.
+  - Productor · **Martín Ruiz** · Est. La Esperanza · código `demo`.
   - Chofer · **Carlos Medina** · Camión t01.
   - Chofer · **Jorge Sosa** · Camión t02.
   Los nombres de los choferes salen de `GET /api/driver/{id}` (`truck.driver`, `truck.plate`); si no hay red, usá estos.
@@ -68,7 +68,8 @@ Sin desloguearse ni volver al onboarding: la app recuerda varias cuentas y se ca
 - `warnings[].tone`: `"cut"` (rojo) | `"warn"` (amarillo) | `"ok"` (verde). Vienen ordenados del más grave al menos.
 - `steps[].action` puede ser `null`. `kind`: `"navigate"` | `"call"` | `"report"`.
 - `segments[].kind`: `"base"` (base → lote), `"access"` (tierra del lote al asfalto), `"route"` (asfalto al puerto). Coordenadas `[lng, lat]`.
-- Para la demo, `t01?pickup=r-4` es un viaje a Est. La Esperanza con el acceso **reportado intransitable** (`status: "no_salir"`).
+- Los valores del JSON de arriba son de ejemplo; los datos salen del **pronóstico real** (Open-Meteo) y la agenda puede cambiar cuando se recalcula.
+- Para la demo, `t01?pickup=r-6` es un viaje a Est. La Esperanza con el acceso **reportado intransitable** (`status: "no_salir"`). Si el id cambió, buscá en `agenda` el ítem con `farm == "Est. La Esperanza"`.
 
 ### 2.2 Reportes de la comunidad
 
@@ -153,11 +154,11 @@ Mismo sistema que el resto de la app: fondo `Color.ink`, tarjetas con `glassEffe
 
 - `project.yml`: `MARKETING_VERSION` **1.3.0**, `CURRENT_PROJECT_VERSION` **8**. Regenerá con XcodeGen.
 - Probá en el simulador de iPhone 17 Pro:
-  1. Onboarding con `t01` → pestaña Viaje a La Celina, estado verde, 4 pasos.
-  2. Agenda → tocar el viaje a Est. La Esperanza (`r-4`) → estado rojo "No salgas todavía" y el aviso del reporte intransitable.
+  1. Onboarding con `t01` → pestaña Viaje con su próximo retiro (hoy Est. Los Aromos), estado verde.
+  2. Agenda → tocar el viaje a Est. La Esperanza (`r-6`) → estado rojo "No salgas todavía" y el aviso del reporte intransitable.
   3. Reportes → abrir el de La Esperanza, votar "Sigue así" (sube el número).
   4. Reportar uno nuevo con foto de la galería en el empalme → aparece el pin en el mapa y en la lista.
-  5. Avatar → cambiar a "Roberto Cagnoli · productor" → aparece "Mi lote" al instante, sin onboarding; volver a "Carlos Medina" y la pestaña Viaje sigue donde estaba. Probalo también en modo avión.
+  5. Avatar → cambiar a "Martín Ruiz · productor" → aparece "Mi lote" al instante, sin onboarding; volver a "Carlos Medina" y la pestaña Viaje sigue donde estaba. Probalo también en modo avión.
   6. Salir del modo chofer → vuelve al onboarding; con el código de productor `demo` sigue funcionando como antes.
 - Compilá sin warnings nuevos y subí el build a TestFlight.
 

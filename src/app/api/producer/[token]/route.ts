@@ -8,7 +8,7 @@ const WHEAT_USD_T = 218, CORN_USD_T = 193;
 // Contrato de la app iOS "Surco Productor" (docs/prompt-ios-productor.md). Token demo: "demo".
 export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const scenario = (req.nextUrl.searchParams.get("scenario") ?? "nino") as Scenario;
+  const scenario = (req.nextUrl.searchParams.get("scenario") ?? "base") as Scenario;
   const c = await getClientByToken(token);
   if (!c) return Response.json({ error: "token inválido" }, { status: 404 });
 

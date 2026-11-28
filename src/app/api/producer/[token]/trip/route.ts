@@ -17,10 +17,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   const lotQ = req.nextUrl.searchParams.get("lot");
   const origin = req.nextUrl.origin;
 
-  const simRes = await simGET(new NextRequest(`${origin}/api/sim/${token}?scenario=nino${lotQ ? `&lot=${lotQ}` : ""}`), { params: Promise.resolve({ token }) });
+  const simRes = await simGET(new NextRequest(`${origin}/api/sim/${token}?scenario=base${lotQ ? `&lot=${lotQ}` : ""}`), { params: Promise.resolve({ token }) });
   if (!simRes.ok) return simRes;
   const sim = await simRes.json();
-  const routeRes = await routeGET(new NextRequest(`${origin}/api/route?lot=${sim.lot.id}&scenario=nino`));
+  const routeRes = await routeGET(new NextRequest(`${origin}/api/route?lot=${sim.lot.id}&scenario=base`));
   if (!routeRes.ok) return Response.json({ error: "no pudimos calcular el recorrido" }, { status: 502 });
   const route = await routeRes.json();
   if (!route.base || !route.access) return Response.json({ error: "el lote no tiene acceso" }, { status: 404 });
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   });
 
   // después del lote: su terminal, el río y la ola de camiones cuando se reabre la red
-  const [port, roads] = await Promise.all([getPort(), getRoadsGeo("nino").catch(() => null)]);
+  const [port, roads] = await Promise.all([getPort(), getRoadsGeo("base").catch(() => null)]);
   const wave = roads ? findWave(networkByDay(roads.features, sim.days.map((d: { date: string }) => d.date))) : null;
 
   return Response.json({

@@ -12,8 +12,7 @@ const price = (crop: string) => FALLBACK_PRICES[crop as keyof typeof FALLBACK_PR
 
 /** Figma "01 · Panel del día": retiros recomendados a la derecha y la red de caminos por día abajo. */
 export default function PanelDelDia() {
-  const { fleet, pickups, summary, roads, day, setDay, dates, setSelectedLot, accessCutDay, accessStatus, scenario, setScenario, plan, loading } = useSurco();
-  const real = scenario === "base";
+  const { fleet, pickups, summary, roads, day, setDay, dates, setSelectedLot, accessCutDay, accessStatus, plan, loading } = useSurco();
 
   const lots = useMemo(() => new Map((fleet?.clients ?? []).flatMap((c) => c.lots.map((l) => [l.id, { ...l, farm: c.farm }]))), [fleet]);
 
@@ -85,13 +84,7 @@ export default function PanelDelDia() {
       <section className="glass-dark pointer-events-auto absolute bottom-4 right-4 top-4 flex w-[380px] flex-col gap-3.5 overflow-y-auto rounded-panel px-5 pb-4 pt-5" aria-label="Retiros recomendados">
         <div className="flex items-center gap-2">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-grass-500">Retiros recomendados · semana</p>
-        </div>
-        <div role="radiogroup" aria-label="Escenario de lluvia" className="-mt-1 grid grid-cols-2 gap-1 rounded-full bg-white/6 p-1 text-[12.5px] font-bold">
-          {([["base", "Pronóstico real"], ["nino", "Escenario El Niño"]] as const).map(([k, t]) => (
-            <button key={k} type="button" role="radio" aria-checked={scenario === k} onClick={() => setScenario(k)}
-              title={k === "base" ? "Open-Meteo, próximos 16 días" : "La lluvia real de abril 2024 (El Niño) sobre los próximos 16 días"}
-              className={`rounded-full px-3 py-1.5 transition ${scenario === k ? (k === "base" ? "bg-grass-500 text-ink-900" : "bg-[#FF6B1A] text-ink-900") : "text-on-dark/70 hover:text-on-dark"}`}>{t}</button>
-          ))}
+          <span className="ml-auto whitespace-nowrap rounded-full bg-grass-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-grass-500" title="Open-Meteo, próximos 16 días">Pronóstico real</span>
         </div>
         <h1 className="text-[26px] font-bold leading-[1.08] tracking-display">
           {loading || !roads.length ? "Cargando…"
@@ -101,14 +94,14 @@ export default function PanelDelDia() {
         </h1>
         <p className="text-[14px] leading-snug text-on-dark/68">
           {!roads.length ? null
-            : critical ? <>{real ? "Con el pronóstico real" : "Con lluvias como las de abril 2024"}, los cortes empiezan el {critical} y el {peak} llegan a {fmtT(network[peakIdx].blockedKm)} km de caminos de tierra.</>
+            : critical ? <>Con el pronóstico real, los cortes empiezan el {critical} y el {peak} llegan a {fmtT(network[peakIdx].blockedKm)} km de caminos de tierra.</>
             : firstRisk >= 0 ? <>Pronóstico real: {fmtMm(network[rainIdx].rainMm)} mm el {lbl(rainIdx)}. Ningún camino de tierra se corta, pero el {lbl(riskIdx)} quedan {fmtT(network[riskIdx].riskKm)} km en riesgo: conviene retirar antes del {lbl(firstRisk)}.</>
             : <>Pronóstico real: {fmtMm(network[rainIdx]?.rainMm ?? 0)} mm como máximo. Los caminos de tierra aguantan.</>}
         </p>
         <div className="grid grid-cols-2 gap-2.5">
           {critical ? (
             <>
-              <KPI label="Sin plan quedan adentro" value={`${fmtT(real ? 0 : summary?.tonnesAtRisk ?? 0)} t`} hint={real ? "la flota llega" : `${atRisk.length} lotes`} tone="warn" />
+              <KPI label="Sin plan quedan adentro" value={`${fmtT(summary?.tonnesAtRisk ?? 0)} t`} hint={`${atRisk.length} lotes`} tone="warn" />
               <KPI label="En riesgo" value={`US$${(stakeUsd / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })}M`} hint="valor del grano a sacar" tone="nino" />
             </>
           ) : (

@@ -96,7 +96,7 @@ export function schedule(
       const a = access[l.id];
       const moved = a.cutIdx !== null && (a.baseCutIdx === null || a.baseCutIdx > a.cutIdx);
       const reason = a.cutIdx !== null
-        ? `El acceso se corta el ${dayLabel(dates[a.cutIdx])}${moved ? " por la lluvia extra de El Niño" : ""}: retiramos antes.`
+        ? `El acceso se corta el ${dayLabel(dates[a.cutIdx])}${moved ? " por la lluvia pronosticada" : ""}: retiramos antes.`
         : null;
       const morning = k % 2 === 0;
       pickups.push({

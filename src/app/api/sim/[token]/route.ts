@@ -27,7 +27,7 @@ async function weather(scenario: Scenario, [lng, lat]: [number, number], n: numb
 // banda de agua (buffer PostGIS 30 m) para cada tramo, lluvia del punto más cercano, camión y retiros.
 export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const scenario = (req.nextUrl.searchParams.get("scenario") ?? "nino") as Scenario;
+  const scenario = (req.nextUrl.searchParams.get("scenario") ?? "base") as Scenario;
   const c = await getClientByToken(token);
   if (!c) return Response.json({ error: "token inválido" }, { status: 404 });
   const lots = await getLots(c.id as string);

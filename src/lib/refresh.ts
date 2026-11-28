@@ -126,7 +126,8 @@ export async function refresh(sql: Sql) {
     dates,
     lots.map((l) => ({ id: l.id, clientId: l.client_id, tonnes: l.tonnes, harvestReady: l.harvest_ready, accessRoadIds: l.access_road_ids.map(Number) })),
     trucks,
-    { nino, base },
+    // la agenda se arma con el pronóstico REAL (el scheduler toma `nino` como escenario operativo)
+    { nino: base, base },
   );
   await sql.query(`DELETE FROM pickups`);
   await sql.query(
@@ -147,7 +148,7 @@ export async function refresh(sql: Sql) {
     return [{
       id: `al-${l.id}`, client_id: l.client_id, level: a.nino[a.cutIdx],
       title: `Tu camino se corta el ${dayLabel(dates[a.cutIdx])}`,
-      body: `Si se repite la lluvia de El Niño de abril 2024 (ONI hoy +${oni.toFixed(2)}). El acceso de tierra queda intransitable${reopen > 0 ? ` hasta el ${dayLabel(dates[reopen])}` : ""}. Retirá antes.`,
+      body: `Pronóstico real de lluvia (Open-Meteo, ONI hoy +${oni.toFixed(2)}). El acceso de tierra queda intransitable${reopen > 0 ? ` hasta el ${dayLabel(dates[reopen])}` : ""}. Retirá antes.`,
     }];
   });
   await sql.query(`DELETE FROM alerts`);
@@ -162,7 +163,7 @@ export async function refresh(sql: Sql) {
   const blockedKmByDay = await sql.query(
     `SELECT to_char(s.date,'YYYY-MM-DD') date, round(sum(r.length_km)::numeric,1)::float8 km
      FROM road_status s JOIN roads r ON r.id=s.road_id
-     WHERE s.scenario='nino' AND s.status IN ('cortado','anegado') GROUP BY s.date ORDER BY km DESC LIMIT 1`,
+     WHERE s.scenario='base' AND s.status IN ('cortado','anegado') GROUP BY s.date ORDER BY km DESC LIMIT 1`,
   ) as { date: string; km: number }[];
   const atStakeT = lots.filter((l) => res.access[l.id].cutIdx !== null).reduce((a, l) => a + l.tonnes, 0);
   const summary = {
