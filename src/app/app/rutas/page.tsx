@@ -139,7 +139,7 @@ export default function RutaDelDia() {
           statusOf={(i) => accessStatus(lot.id, i)} onDay={setDay} onClose={() => setShow3d(false)} />
       )}
 
-      <section className="glass-dark pointer-events-auto absolute bottom-4 left-[264px] top-[92px] flex w-[420px] flex-col gap-3.5 overflow-y-auto rounded-panel px-5 pb-4 pt-5" aria-label="Ruta del día">
+      <section className="glass-dark pointer-events-auto absolute bottom-4 right-4 top-4 flex w-[420px] flex-col gap-3.5 overflow-y-auto rounded-panel px-5 pb-4 pt-5" aria-label="Ruta del día">
         <div className="flex items-center gap-2">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-grass-500">Ruta · {date ? shortDay(date) : "…"}</p>
           <div className="glass-clear ml-auto flex items-center rounded-full p-0.5" role="group" aria-label="Elegir día">
@@ -230,7 +230,8 @@ export default function RutaDelDia() {
         )}
       </section>
 
-      <div className="glass-clear pointer-events-auto absolute bottom-4 right-4 flex flex-col gap-1.5 rounded-card px-3.5 py-2.5 text-[12px]" aria-label="Referencias">
+      {/* referencias: apiladas arriba del sidebar (que está anclado abajo a la izquierda) */}
+      <div className="glass-clear pointer-events-auto absolute bottom-[384px] left-4 flex w-[232px] flex-col gap-1.5 rounded-card px-3.5 py-2.5 text-[12px]" aria-label="Referencias">
         <span className="flex items-center gap-2"><i className="h-1 w-6 rounded bg-grass-500 shadow-[0_0_8px_#3ccb4e]" />Sugerida (elegida)</span>
         <span className="flex items-center gap-2"><i className="h-1 w-6 rounded bg-warn shadow-[0_0_8px_#e89b00]" />Alternativa (elegida)</span>
         <span className="flex items-center gap-2"><i className="h-0 w-6 border-t-2 border-dashed border-white/70" />La otra opción</span>
@@ -361,7 +362,7 @@ function RouteMap({ roads, day, route, selectedId }: { roads: RoadFeature[]; day
     const all: LngLat[] = [...rec.geometry.coordinates, ...accessLines.flat(), ...(other?.geometry.coordinates ?? []), ...(route.base?.geometry.coordinates ?? [])];
     const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
     m.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], {
-      padding: { top: 90, bottom: 60, left: 720, right: 80 }, maxZoom: 13,
+      padding: { top: 60, bottom: 60, left: 300, right: 480 }, maxZoom: 13,
       duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1000,
     });
   }, [route, ready, selectedId]);
