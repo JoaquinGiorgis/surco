@@ -58,7 +58,9 @@ export default function PanelDelDia() {
           <KPI label="No salen sin plan" value={`${fmtT(summary?.tonnesAtRisk ?? 0)} t`} hint={`${atRisk.length} lotes`} tone="warn" />
           <KPI label="En juego" value={`US$${((summary?.usdAtStake ?? 0) / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })}M`} hint="grano detrás de tierra" tone="nino" />
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2" aria-busy={loading}>
+          {loading && Array.from({ length: 4 }, (_, i) => <div key={i} className="h-[104px] animate-pulse rounded-card bg-white/6 motion-reduce:animate-none" />)}
+          {!loading && !next.length && <p className="rounded-card bg-white/6 px-4 py-3 text-[14px] text-on-dark/68">No hay retiros programados. Cargá un cliente para empezar.</p>}
           {next.slice(0, 6).map((p, i) => {
             const lot = lots.get(p.lotId);
             const cut = accessCutDay(p.lotId);

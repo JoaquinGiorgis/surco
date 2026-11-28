@@ -50,6 +50,16 @@ function Shell({ children }: { children: React.ReactNode }) {
       <TopBar oni={summary?.oni ?? null} />
 
       <main className="pointer-events-none absolute inset-0 z-10">{children}</main>
+
+      {/* la app de transportista es de escritorio: en pantallas chicas mandamos a la landing o al flujo del productor */}
+      <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-ink-900/92 px-8 text-center backdrop-blur lg:hidden">
+        <Logo />
+        <p className="max-w-[32ch] text-[17px] leading-snug">El panel del transportista está pensado para una pantalla grande.</p>
+        <div className="flex flex-col gap-2">
+          <Link href="/p/demo" className="rounded-full bg-grass-500 px-5 py-3 text-[15px] font-bold text-ink-900">Ver la app del productor</Link>
+          <Link href="/" className="rounded-full border border-white/20 px-5 py-3 text-[15px] font-bold">Volver a la landing</Link>
+        </div>
+      </div>
     </div>
   );
 }

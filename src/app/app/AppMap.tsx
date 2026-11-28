@@ -84,7 +84,7 @@ export default function AppMap() {
     const lot = fleet?.clients.flatMap((c) => c.lots).find((l) => l.id === selectedLot);
     if (!lot || !map.current) return;
     const xs = lot.ring.map((p) => p[0]), ys = lot.ring.map((p) => p[1]);
-    map.current.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: 160, bottom: 220, left: 320, right: 460 }, maxZoom: 13.5, duration: 1200 });
+    map.current.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: 160, bottom: 220, left: 320, right: 460 }, maxZoom: 13.5, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1200 });
   }, [selectedLot, fleet]);
 
   return <div ref={el} className="absolute inset-0" />;
