@@ -1,6 +1,6 @@
 # Surco iOS · v1.3.0 (build 8): modo chofer
 
-Sumá a la app **Surco Productor** un **modo chofer**: el chofer de un camión ve a dónde tiene que ir, sus próximos pasos con acciones, la ruta en el mapa y los reportes de la comunidad sobre los caminos, y puede cargar reportes nuevos con foto. Aplicalo sobre la v1.2.1 (build 7, prompt v4); si ese no está aplicado, aplicalo primero. No toques el modo productor salvo lo que dicen los puntos 1 y 1.1.
+Sumá a la app **Surco Productor** un **modo chofer**: el chofer de un camión ve a dónde tiene que ir, sus próximos pasos con acciones, la ruta en el mapa y los reportes de la comunidad sobre los caminos, y puede cargar reportes nuevos con foto. Aplicalo sobre la v1.2.1 (build 7, prompt v4); si ese no está aplicado, aplicalo primero. No toques el modo productor salvo lo que dicen los puntos 1, 1.1 y 1.2.
 
 Base de la API: `Config.apiBaseURL` (`https://surco-silk.vercel.app`). Todo es JSON sin autenticación (demo).
 
@@ -27,6 +27,13 @@ Sin desloguearse ni volver al onboarding: la app recuerda varias cuentas y se ca
 - Un banner corto al cambiar: "Ahora sos Carlos Medina · Camión t01" (reusá `BannerView`).
 - Las notificaciones y el widget del productor siguen usando la cuenta productor guardada aunque la activa sea un chofer.
 - Deep link `surco://cuenta/{code}` activa esa cuenta si existe (para saltar desde un QR durante el pitch).
+
+## 1.2 Datos reales en el modo productor
+
+La web ahora usa el **pronóstico real** (Open-Meteo) por defecto, sin escenario El Niño.
+- `Services/SurcoStore.swift`: `var scenario: ScenarioKind = .base` (hoy arranca en `.nino`). Si hay un selector de escenario en la UI, sacalo: siempre pronóstico real.
+- El fallback sin red al bundle (`demo.json`, que es la réplica de El Niño) se mantiene, pero mostralo como "Datos guardados" en vez de cambiar el escenario.
+- Texto de la píldora "Reprogramado por El Niño" (`TodayCards.swift` y `PickupView.swift`) → **"Reprogramado por lluvia"**.
 
 ## 2. Contratos
 
