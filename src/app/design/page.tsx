@@ -5,8 +5,9 @@ import {
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import type { RoadStatus } from "@/lib/logistics";
-import { Button, DayCell, ElNinoChip, KPI, Logo, NavItem, PickupCard, StatusPill } from "@/components/ui";
+import { Button, DayCell, ElNinoChip, IconButton, KPI, Logo, NavItem, PickupCard, StatusPill } from "@/components/ui";
 import { DayStripDemo } from "./DayStripDemo";
+import { SegmentedDemo } from "./SegmentedDemo";
 
 export const metadata: Metadata = { title: "Design system · Surco" };
 
@@ -109,6 +110,15 @@ export default function DesignPage() {
                 <div className="grid max-w-md gap-2 sm:grid-cols-2">
                   <NavItem href="/" icon={MapIcon} label="Panel del día" />
                   <NavItem href="/" icon={MapIcon} label="Panel del día" active />
+                </div>
+              </div>
+              <div>
+                <Label>Segmented · IconButton (top bar)</Label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <SegmentedDemo />
+                  <IconButton icon={Search} label="Buscar cliente o lote" />
+                  <IconButton icon={Bell} label="Notificaciones" badge={3} />
+                  <IconButton icon={Layers} label="Capas del mapa" />
                 </div>
               </div>
               <div>

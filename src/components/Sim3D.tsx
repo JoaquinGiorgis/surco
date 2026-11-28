@@ -183,19 +183,19 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
       {data && d && (
         <>
           <div className="absolute left-6 top-6 flex items-center gap-3">
-            <div className="hud px-5 py-3">
-              <p className="hud-label text-[#3CCB4E]">Simulación 3D · {data.producer.farm} · {data.lot.name}</p>
+            <div className="glass-dark rounded-panel px-5 py-3">
+              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#3CCB4E]">Simulación 3D · {data.producer.farm} · {data.lot.name}</p>
               <p className="text-[17px] font-bold tracking-tight">{fmtDay(d.date)} — {d.status === "ok" ? "el camino está transitable" : d.status === "riesgo" ? "camino en riesgo" : d.status === "cortado" ? "el camino de tierra está cortado" : "el camino queda bajo agua"}</p>
             </div>
-            <div className="hud flex items-center gap-2 rounded-full px-4 py-2 text-sm">
+            <div className="glass-dark flex items-center gap-2 rounded-full px-4 py-2 text-sm">
               <span className="h-2 w-2 animate-pulse rounded-full bg-[#FF6B1A] shadow-[0_0_10px_#FF6B1A]" />
-              <span className="hud-label text-white/70">El Niño</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-white/70">El Niño</span>
               <b className="font-mono">+{data.enso.oni?.toFixed(2)}</b>
               <span className="text-white/45">NOAA · {data.enso.season}</span>
             </div>
           </div>
 
-          <div className="hud absolute right-6 top-6 flex gap-1 rounded-full p-1">
+          <div className="glass-dark absolute right-6 top-6 flex gap-1 rounded-full p-1">
             {(["nino", "base"] as const).map((s) => (
               <button key={s} onClick={() => { setScenario(s); setDay(0); }}
                 className={`rounded-full px-4 py-2 text-sm font-bold ${scenario === s ? (s === "nino" ? "bg-[#FF6B1A] text-[#0A0D0A]" : "bg-[#3CCB4E] text-[#0A0D0A]") : "text-white/75"}`}>
@@ -204,7 +204,7 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
             ))}
           </div>
 
-          <div className="hud absolute right-6 top-24 w-[270px] space-y-3 p-5">
+          <div className="glass-dark rounded-panel absolute right-6 top-24 w-[270px] space-y-3 p-5">
             <Stat label="Lluvia del día" value={`${d.rainMm.toFixed(0)} mm`} color="#6FB7FF" />
             <Stat label="Agua en el camino" value={`${maxWater.toFixed(0)} cm`} color="#6FB7FF" />
             <Stat label="Acceso" value={LABEL[d.status]} color={COLOR[d.status]} />
@@ -213,7 +213,7 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
             <p className="pt-1 text-[11px] text-white/45">{data.scenario.label} · {data.scenario.source}. Caminos: OpenStreetMap.</p>
           </div>
 
-          <div className="hud absolute inset-x-6 bottom-6 space-y-3 px-5 py-4">
+          <div className="glass-dark rounded-panel absolute inset-x-6 bottom-6 space-y-3 px-5 py-4">
             <div className="flex items-end gap-4">
               <button aria-label={playing ? "Pausar" : "Reproducir"} onClick={() => { if (day >= data.days.length - 1) setDay(0); setPlaying(!playing); }}
                 className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#3CCB4E] text-xl text-[#0A0D0A]">{playing ? "❚❚" : "▶"}</button>
@@ -240,7 +240,7 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
 function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div>
-      <p className="hud-label text-white/55">{label}</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-white/55">{label}</p>
       <p className="text-[17px] font-bold tracking-tight" style={{ color }}>{value}</p>
     </div>
   );
