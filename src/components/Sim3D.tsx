@@ -99,7 +99,17 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
       let cls = C.ClassificationType.TERRAIN;
       if (token) {
         try {
-          const tiles = await C.createGooglePhotorealistic3DTileset();
+          // En dev React monta dos veces: el primer viewer deja el root.json "en vuelo" → reintentar
+          let tiles: import("cesium").Cesium3DTileset | undefined;
+          for (let i = 0; i < 4 && !tiles; i++) {
+            try {
+              tiles = await C.createGooglePhotorealistic3DTileset({ onlyUsingWithGoogleGeocoder: true });
+            } catch (e) {
+              if (!String(e).includes("already being fetched")) throw e;
+              await new Promise((r) => setTimeout(r, 500));
+            }
+          }
+          if (destroyed || !viewer || viewer.isDestroyed() || !tiles) return;
           scene.primitives.add(tiles);
           scene.globe.show = false;
           cls = C.ClassificationType.CESIUM_3D_TILE;
@@ -107,6 +117,7 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
           console.warn("Sin Google 3D Tiles, uso globo Esri", e);
         }
       }
+      if (destroyed || viewer.isDestroyed()) return;
       const cur = () => live.current.day;
       const col = (s: RoadStatus, a = 1) => C.Color.fromCssColorString(COLOR[s]).withAlpha(a);
 
