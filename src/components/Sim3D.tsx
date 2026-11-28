@@ -744,7 +744,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
             {d.windKmh != null && <Stat label="Viento" value={`${Math.round(d.windKmh)} km/h`} sub={d.gustKmh ? `ráfagas ${Math.round(d.gustKmh)} km/h` : undefined} />}
             {d.humidity != null && <Stat label="Humedad" value={`${Math.round(d.humidity)} %`} color={d.humidity >= 85 ? "#E89B00" : undefined} />}
             {d.soil != null && <Stat label="Suelo (0–7 cm)" value={d.soil >= 0.42 ? "Saturado" : d.soil >= 0.32 ? "Húmedo" : "Firme"} sub={`${Math.round(d.soil * 100)} % de agua`} color={d.soil >= 0.42 ? "#6FB7FF" : undefined} />}
-            <p className="pt-1 text-[11px] text-white/45">Clima: Open-Meteo (pronóstico real) · caminos: OpenStreetMap</p>
+            <p className="pt-1 text-[11px] text-white/45">Caminos: OpenStreetMap</p>
           </div>
 
           {/* camino + cosecha */}
