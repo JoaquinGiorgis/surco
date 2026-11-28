@@ -58,3 +58,57 @@ export async function getPort(): Promise<PortData> {
     return { ...base, live: false };
   }
 }
+
+const isBlocked = (s: string) => s === "cortado" || s === "anegado";
+
+/** Día en que la red se reabre (los km cortados bajan a menos del 60% del pico): el grano retenido de toda la zona sale junto. */
+export function findWave(network: { date: string; status: string; blockedKm: number }[]) {
+  let pk = -1;
+  for (let i = 0; i < network.length; i++) if (isBlocked(network[i].status) && (pk < 0 || network[i].blockedKm > network[pk].blockedKm)) pk = i;
+  if (pk < 0) return null;
+  const peak = network[pk].blockedKm;
+  const from = network.findIndex((d) => d.blockedKm >= peak * 0.15);
+  for (let i = pk + 1; i < network.length; i++) {
+    if (network[i].date && network[i].blockedKm <= peak * 0.6) return { date: network[i].date, firstCut: network[from].date, days: i - from };
+  }
+  return null;
+}
+
+/** km de tierra cortados por día en toda la red (mismo criterio que el panel). */
+export function networkByDay(roads: { properties: { surface: unknown; lengthKm: unknown; days: { status: string }[] } }[], dates: string[]) {
+  return dates.map((date, i) => {
+    let blockedKm = 0, dirtKm = 0;
+    for (const r of roads) {
+      if (r.properties.surface === "asfalto") continue;
+      const km = Number(r.properties.lengthKm) || 0;
+      dirtKm += km;
+      if (isBlocked(r.properties.days[i]?.status ?? "")) blockedKm += km;
+    }
+    return { date, blockedKm, status: blockedKm / (dirtKm || 1) > 0.15 ? "cortado" : "ok" };
+  });
+}
+
+/** Resumen de puerto para el productor: su terminal, el río y la ola. */
+export function producerPort(port: PortData, destId: string | null, destName: string | null, wave: ReturnType<typeof findWave>) {
+  const obs = port.river.obs;
+  const last = obs[obs.length - 1];
+  const monthAgo = obs[Math.max(0, obs.length - 30)];
+  const fc = port.river.forecast.days.filter((d) => d.m != null && d.date > last.date) as { date: string; m: number }[];
+  const peak = fc.reduce<{ date: string; m: number } | null>((a, d) => (!a || d.m > a.m ? { date: d.date, m: d.m } : a), null);
+  const ann = destId ? port.lineup.announced.ports[destId] : undefined;
+  const grain = ann && Object.entries(ann.byProduct).find(([k]) => !k.startsWith("Subprod"));
+  return {
+    terminal: destName ? {
+      name: destName,
+      announcedTonnes: ann?.tonnes ?? null,
+      mainGrain: grain ? { name: grain[0], tonnes: grain[1] } : null,
+      lineupDate: port.lineup.announced.date,
+    } : null,
+    river: {
+      station: port.river.station, m: last.m, date: last.date, alert: port.river.alert,
+      change30d: Math.round((last.m - monthAgo.m) * 100) / 100,
+      peak, live: port.live,
+    },
+    wave,
+  };
+}

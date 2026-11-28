@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { GET as routeGET } from "@/app/api/route/route";
 import { GET as simGET } from "@/app/api/sim/[token]/route";
+import { findWave, getPort, networkByDay, producerPort } from "@/lib/port";
+import { getRoadsGeo } from "@/lib/queries";
 import { buildTrip, type Pt, type TripLeg } from "@/lib/trip";
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -41,6 +43,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
     };
   });
 
+  // después del lote: su terminal, el río y la ola de camiones cuando se reabre la red
+  const [port, roads] = await Promise.all([getPort(), getRoadsGeo("nino").catch(() => null)]);
+  const wave = roads ? findWave(networkByDay(roads.features, sim.days.map((d: { date: string }) => d.date))) : null;
+
   return Response.json({
     lot: { id: sim.lot.id, name: sim.lot.name, crop: sim.lot.crop, hectares: sim.lot.hectares, tonnes: sim.lot.tonnes, ring: sim.lot.ring, center: sim.lot.center },
     base: { name: route.base.name, lngLat: route.base.lngLat },
@@ -54,5 +60,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
     pathLeg: t.leg,
     dirtFrom: t.dirtFrom,
     days,
+    port: producerPort(port, route.destination?.id ?? null, route.destination?.name ?? null, wave),
   }, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } });
 }

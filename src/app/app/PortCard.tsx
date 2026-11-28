@@ -3,30 +3,17 @@ import { Anchor, Waves } from "lucide-react";
 import { useEffect, useState } from "react";
 import { shortDay } from "@/components/ui";
 import type { RoadStatus } from "@/lib/logistics";
-import type { PortData } from "@/lib/port";
+import { findWave, type PortData } from "@/lib/port";
 
 const PORT_NAME: Record<string, string> = {
   "puerto-pgsm": "PGSM", "puerto-timbues": "Timbúes", "puerto-san-lorenzo": "San Lorenzo",
   "puerto-vgg": "Villa Gdor. Gálvez", "puerto-rosario": "Rosario",
 };
-const blocked = (s: RoadStatus) => s === "cortado" || s === "anegado";
 const fmtM = (m: number) => m.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtT = (t: number) => (t >= 1e6 ? `${(t / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 2 })} Mt` : `${Math.round(t / 1000).toLocaleString("es-AR")} mil t`);
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 type Net = { date: string; status: RoadStatus; blockedKm: number }[];
-/** Día en que la red se reabre (los km cortados bajan a menos del 60% del pico): el grano retenido sale todo junto. */
-function findWave(network: Net) {
-  let pk = -1;
-  for (let i = 0; i < network.length; i++) if (blocked(network[i].status) && (pk < 0 || network[i].blockedKm > network[pk].blockedKm)) pk = i;
-  if (pk < 0) return null;
-  const peak = network[pk].blockedKm;
-  const from = network.findIndex((d) => d.blockedKm >= peak * 0.15);
-  for (let i = pk + 1; i < network.length; i++) {
-    if (network[i].date && network[i].blockedKm <= peak * 0.6) return { date: network[i].date, firstCut: network[from].date, days: i - from };
-  }
-  return null;
-}
 
 /** Lo que pasa después del lote: la ola de camiones al reabrir los caminos, el río y los buques que esperan en tus terminales. */
 export function PortCard({ network, pickups }: {
