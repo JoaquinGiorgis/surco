@@ -130,6 +130,11 @@ export default function Home() {
               {Object.entries(CROPS).map(([k, c]) => <option key={k} value={k}>{c.label}</option>)}
             </select>
             <p className="mt-1 text-xs text-neutral-400">fuente: {field.cropSource}{field.cropConfidence ? ` · ${(field.cropConfidence * 100).toFixed(0)}%` : ""}</p>
+            {market && (
+              <p className="mt-1 text-xs text-neutral-300">
+                <span className="font-semibold tabular-nums">US$ {market.prices[field.crop]}/t</span> · {market.pricesSource}
+              </p>
+            )}
           </div>
         </div>
 
