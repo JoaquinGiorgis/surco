@@ -1,16 +1,16 @@
 "use client";
-import dynamic from "next/dynamic";
-import { useEffect } from "react";
+import { type RefObject, useEffect } from "react";
 import { shortDay } from "@/components/ui";
 import type { RoadStatus } from "@/lib/logistics";
 
-const Sim3D = dynamic(() => import("@/components/Sim3D"), { ssr: false });
-
 const COLOR: Record<RoadStatus, string> = { ok: "#3CCB4E", riesgo: "#E89B00", cortado: "#E0433F", anegado: "#4F8FC0" };
 
-/** Recorrido POV 3D en grande para un lote y un día, con la tira de días para cambiar de condición. */
-export default function Route3DModal({ token, lotId, title, day, dates, statusOf, onDay, onClose }: {
-  token: string; lotId: string; title: string; day: number; dates: string[];
+/**
+ * Recorrido POV 3D en grande, con la tira de días para cambiar de condición.
+ * No crea un visor propio: deja un hueco (`slotRef`) adonde se mueve el visor que ya estaba andando.
+ */
+export default function Route3DModal({ slotRef, title, day, dates, statusOf, onDay, onClose }: {
+  slotRef: RefObject<HTMLDivElement | null>; title: string; day: number; dates: string[];
   statusOf: (i: number) => RoadStatus; onDay: (i: number) => void; onClose: () => void;
 }) {
   useEffect(() => {
@@ -23,9 +23,7 @@ export default function Route3DModal({ token, lotId, title, day, dates, statusOf
     <div className="pointer-events-auto fixed inset-0 z-50 flex items-center justify-center bg-ink-900/80 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-label={`Recorrido del camión · ${title}`}
         className="glass-dark flex h-[min(900px,94vh)] w-[min(1480px,96vw)] flex-col overflow-hidden rounded-sheet">
-        <div className="relative min-h-0 flex-1">
-          <Sim3D token={token} lot={lotId} day={day} compact onClose={onClose} />
-        </div>
+        <div ref={slotRef} className="relative min-h-0 flex-1" />
         <div className="flex items-center gap-4 border-t border-white/10 px-5 py-3">
           <div className="min-w-0 shrink-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-grass-500">Recorrido del camión</p>

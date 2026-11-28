@@ -1,12 +1,16 @@
 "use client";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MlMap, Marker } from "maplibre-gl";
-import { Box, ChevronLeft, ChevronRight, Clock, Route as RouteIcon, Send, TriangleAlert } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Clock, Route as RouteIcon, Send, TriangleAlert } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { StatusPill, shortDay } from "@/components/ui";
 import type { LngLat, Pickup } from "@/lib/logistics";
 import Route3DModal from "../Route3DModal";
 import { type RoadFeature, useSurco } from "../SurcoProvider";
+
+const Sim3D = dynamic(() => import("@/components/Sim3D"), { ssr: false });
 
 /** Figma "03 · Ruta del día": la ruta sugerida (sin tramos cortados) vs la más corta, para un camión y un día. */
 
@@ -39,6 +43,14 @@ export default function RutaDelDia() {
   const [clientId, setClientId] = useState<string | null>(null);
   const [pickedRoute, setPickedRoute] = useState<string | null>(null);
   const [show3d, setShow3d] = useState(false);
+  // Un solo visor 3D: vive en la vista previa del panel y se mueve al modal grande sin recargar.
+  const [host] = useState(() => (typeof document === "undefined" ? null : Object.assign(document.createElement("div"), { style: "position:relative;width:100%;height:100%" })));
+  const smallSlot = useRef<HTMLDivElement>(null);
+  const bigSlot = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const target = show3d ? bigSlot.current : smallSlot.current;
+    if (host && target && host.parentElement !== target) target.appendChild(host);
+  });
   const [res, setRes] = useState<{ key: string; data: RouteRes | null; error: string | null } | null>(null);
 
   // si el día elegido no tiene retiros, saltamos al primer día que tenga
@@ -135,8 +147,13 @@ export default function RutaDelDia() {
     <>
       <RouteMap roads={roads} day={day} route={route} selectedId={rec?.id ?? null} />
       {show3d && client && lot && (
-        <Route3DModal token={client.token} lotId={lot.id} title={`${lot.farm} · ${lot.name}`} day={day} dates={dates}
+        <Route3DModal slotRef={bigSlot} title={`${lot.farm} · ${lot.name}`} day={day} dates={dates}
           statusOf={(i) => accessStatus(lot.id, i)} onDay={setDay} onClose={() => setShow3d(false)} />
+      )}
+      {host && client && lot && createPortal(
+        <Sim3D token={client.token} lot={lot.id} day={day} compact
+          onExpand={show3d ? undefined : () => setShow3d(true)} onClose={show3d ? () => setShow3d(false) : undefined} />,
+        host,
       )}
 
       <section className="glass-dark pointer-events-auto absolute bottom-4 right-4 top-4 flex w-[420px] flex-col gap-3.5 overflow-y-auto rounded-panel px-5 pb-4 pt-5" aria-label="Ruta del día">
@@ -216,10 +233,11 @@ export default function RutaDelDia() {
 
             <div className="mt-auto flex flex-col gap-2 pt-1">
               {client && lot && (
-                <button type="button" onClick={() => setShow3d(true)}
-                  className="glass-clear flex h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-[15px] font-bold hover:bg-white/10">
-                  <Box size={17} aria-hidden />Ver recorrido 3D
-                </button>
+                <section aria-label="Recorrido del camión en 3D" className="overflow-hidden rounded-card border border-white/14">
+                  <div ref={smallSlot} className="relative h-[220px]">
+                    {show3d && <div className="absolute inset-0 grid place-items-center text-[13px] text-on-dark/60">Recorrido abierto en grande</div>}
+                  </div>
+                </section>
               )}
               {pickup && <a href={`https://wa.me/?text=${encodeURIComponent(waText)}`} target="_blank" rel="noreferrer"
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-grass-500 px-5 text-[15px] font-bold tracking-title text-ink-900 hover:brightness-110">
