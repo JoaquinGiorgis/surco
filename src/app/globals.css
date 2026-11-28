@@ -68,3 +68,5 @@ body { background: var(--color-ink-900); color: var(--color-on-dark); font-famil
 }
 .hud-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .cesium-viewer-bottom { opacity: 0.6; }
+
+@keyframes surco-fade { from { opacity: 1; } to { opacity: 0; } }

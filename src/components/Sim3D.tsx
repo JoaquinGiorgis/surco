@@ -164,6 +164,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
   const [tele, setTele] = useState<Tele | null>(null);
   const [speed, setSpeed] = useState(1);
   const [env, setEnv] = useState<EnvInfo | null>(null);
+  const [load, setLoad] = useState<{ step: "terreno" | "alturas"; pct: number } | null>({ step: "terreno", pct: 0 });
   const live = useRef({ day: 0, data: null as SimData | null, mode: "pov" as Mode, restart: 0, speed: 1 });
 
   useEffect(() => {
@@ -218,6 +219,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
       if (scene.skyAtmosphere) scene.skyAtmosphere.show = true;
       scene.fog.enabled = true;
       let cls = C.ClassificationType.TERRAIN;
+      let tileset: CesiumT.Cesium3DTileset | undefined;
       if (ionToken) {
         try {
           // En dev React monta dos veces: el primer viewer deja el root.json "en vuelo" → reintentar
@@ -234,6 +236,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
           tiles.maximumScreenSpaceError = 8; // más detalle de cerca (POV)
           tiles.shadows = C.ShadowMode.RECEIVE_ONLY;
           scene.primitives.add(tiles);
+          tileset = tiles;
           scene.globe.show = false;
           cls = C.ClassificationType.CESIUM_3D_TILE;
         } catch (e) {
@@ -289,7 +292,19 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
       /* ───────── POV: camión cerealero que maneja el trayecto real ───────── */
       const truckState = { quat: C.Quaternion.clone(C.Quaternion.IDENTITY), enu: new C.Matrix4() };
       // estado del manejo
-      const drive = { s: 0, stopped: false, day: -1, restart: -1, stoppedAt: 0, h: 74, camH: 0, last: performance.now(), lastTele: 0, flash: 0, frame: 0, wasPov: false };
+      // ready: no arranca hasta tener el terreno cargado y el perfil de alturas (evita tirones y saltos al montar)
+      const drive = { s: 0, stopped: false, day: -1, restart: -1, stoppedAt: 0, h: 74, camH: 0, last: performance.now(), lastTele: 0, flash: 0, frame: 0, wasPov: false, ready: !path, startAt: 0 };
+      // perfil de alturas del trayecto (muestreado una vez sobre los 3D tiles, sin árboles ni postes)
+      const prof = { s: [] as number[], h: [] as number[] };
+      const heightAt = (x: number) => {
+        const S = prof.s, H = prof.h;
+        if (!S.length) return drive.h;
+        if (x <= S[0]) return H[0];
+        if (x >= S[S.length - 1]) return H[H.length - 1];
+        let lo = 0, hi = S.length - 1;
+        while (hi - lo > 1) { const m = (lo + hi) >> 1; if (S[m] <= x) lo = m; else hi = m; }
+        return H[lo] + ((H[hi] - H[lo]) * (x - S[lo])) / (S[hi] - S[lo]);
+      };
       const partPos = new Map<number, CesiumT.Cartesian3>();
       const parts: CesiumT.Entity[] = [];
       if (path) {
@@ -467,7 +482,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
       scene.preRender.addEventListener(() => {
         if (v.isDestroyed()) return;
         const now = performance.now();
-        const dt = Math.min(0.1, (now - drive.last) / 1000);
+        const dt = Math.min(0.05, (now - drive.last) / 1000); // un cuadro lento no hace saltar al camión
         drive.last = now;
         drive.frame++;
         const d = cur();
@@ -485,7 +500,8 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         const P = path!;
         if (!drive.wasPov || drive.day !== d || drive.restart !== live.current.restart) {
           drive.wasPov = true; drive.day = d; drive.restart = live.current.restart;
-          drive.s = 0; drive.stopped = false;
+          drive.s = 0; drive.stopped = false; drive.startAt = now;
+          if (prof.h.length) drive.h = prof.h[0];
           const b0 = bearing(P.pts[0], P.pts[Math.min(P.pts.length - 1, 4)]);
           drive.camH = b0;
         }
@@ -496,21 +512,20 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         const st = statusAt(here.i, d);
         const dirt = here.i >= P.dirtFrom;
         const sim = (dirt ? (st === "riesgo" ? 32 : 65) : 110) * live.current.speed; // m/s de animación (timelapse)
-        if (!drive.stopped) {
-          // frena suave al acercarse al tope
+        if (!drive.stopped && drive.ready) {
+          // arranca suave (rampa de ~2 s) y frena suave al acercarse al tope
+          const t = Math.min(1, (now - drive.startAt) / 2000);
+          const ramp = t * t * (3 - 2 * t);
           const k = Math.min(1, Math.max(0.12, (limit - drive.s) / 250));
-          drive.s = Math.min(limit, drive.s + sim * k * dt);
+          drive.s = Math.min(limit, drive.s + sim * k * ramp * dt);
           if (drive.s >= limit - 0.5) { drive.stopped = true; drive.stoppedAt = now; }
         }
         const { p } = posAt(drive.s);
         const ahead = posAt(Math.min(P.total, drive.s + 30)).p;
         const back = posAt(Math.max(0, drive.s - 10)).p;
         const b = bearing(back, ahead);
-        // altura del suelo (3D tiles) bajo el camión, suavizada
-        if (drive.frame % 2 === 0 && scene.sampleHeightSupported) {
-          const hh = scene.sampleHeight(C.Cartographic.fromDegrees(p[0], p[1]), [...parts, ...envEnts, ...(spray ? [spray] : [])]);
-          if (hh !== undefined && Math.abs(hh - drive.h) < 40) drive.h += (hh - drive.h) * 0.3;
-        }
+        // altura del suelo desde el perfil precalculado, suavizada
+        drive.h += (heightAt(drive.s) - drive.h) * Math.min(1, dt * 6);
         const base = C.Cartesian3.fromDegrees(p[0], p[1], drive.h);
         C.Transforms.eastNorthUpToFixedFrame(base, C.Ellipsoid.WGS84, truckState.enu);
         C.Transforms.headingPitchRollQuaternion(base, new C.HeadingPitchRoll(b - Math.PI / 2, 0, 0), C.Ellipsoid.WGS84, C.Transforms.eastNorthUpToFixedFrame, truckState.quat);
@@ -546,7 +561,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
             phase: drive.stopped ? (reachedLot ? "llegó" : "detenido") : dirt ? "tierra" : "asfalto",
             status: st, toCutKm: ci >= 0 ? Math.max(0, (P.s[ci] - drive.s) / 1000) : null,
             cutWaterCm: cutLeg?.days[d]?.waterCm ?? 0,
-            done: drive.stopped && stoppedFor > 1.5,
+            done: drive.ready && drive.stopped && stoppedFor > 1.5,
           });
         }
       });
@@ -562,10 +577,56 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
           return pov() ? r * 0.42 : r * 0.25;
         },
       } }));
+
+      /* ───────── precarga: terreno del arranque + perfil de alturas, y recién ahí arranca ───────── */
+      if (path) {
+        const wait = (ms: number) => new Promise<null>((res) => setTimeout(() => res(null), ms));
+        const p0 = path.pts[0];
+        drive.camH = bearing(p0, path.pts[Math.min(path.pts.length - 1, 4)]);
+        if (tileset) {
+          let maxN = 1;
+          const offP = tileset.loadProgress.addEventListener((pending: number, processing: number) => {
+            const n = pending + processing;
+            maxN = Math.max(maxN, n);
+            setLoad({ step: "terreno", pct: Math.round(100 * (1 - n / maxN)) });
+          });
+          const ts = tileset;
+          await Promise.race([new Promise<void>((res) => { const off = ts.allTilesLoaded.addEventListener(() => { off(); res(); }); }), wait(9000)]);
+          offP();
+        }
+        if (destroyed || v.isDestroyed()) return;
+        setLoad({ step: "alturas", pct: 0 });
+        const idx: number[] = [];
+        for (let i = 0; i < path.pts.length; i += 5) idx.push(i);
+        if (idx[idx.length - 1] !== path.pts.length - 1) idx.push(path.pts.length - 1);
+        let hs: (number | undefined)[] = [];
+        if (scene.sampleHeightSupported) {
+          try {
+            const res = await Promise.race([scene.sampleHeightMostDetailed(idx.map((i) => C.Cartographic.fromDegrees(path.pts[i][0], path.pts[i][1])), [...parts, ...envEnts, ...(spray ? [spray] : [])]), wait(7000)]);
+            if (res) hs = res.map((c) => (c && Number.isFinite(c.height) ? c.height : undefined));
+          } catch (e) {
+            console.warn("perfil de alturas", e);
+          }
+        }
+        if (destroyed || v.isDestroyed()) return;
+        // sin dato → vecino más cercano; picos (árboles, postes, cables) → mediana local; después promedio móvil
+        const known = hs.filter((x): x is number => x !== undefined);
+        if (known.length) {
+          const fill = idx.map((_, k) => { for (let d = 0; d < idx.length; d++) { const a = hs[k - d], b = hs[k + d]; if (a !== undefined) return a; if (b !== undefined) return b; } return known[0]; });
+          const med = fill.map((_, k) => { const w = fill.slice(Math.max(0, k - 4), k + 5).sort((a, b) => a - b); return w[w.length >> 1]; });
+          prof.h = med.map((_, k) => { const w = med.slice(Math.max(0, k - 3), k + 4); return w.reduce((a, b) => a + b, 0) / w.length; });
+          prof.s = idx.map((i) => path.s[i]);
+          drive.h = prof.h[0];
+        }
+        drive.s = 0; drive.stopped = false; drive.last = performance.now(); drive.startAt = performance.now();
+        drive.ready = true;
+        setLoad(null);
+      }
     })();
     return () => { destroyed = true; viewer?.destroy(); };
   }, [data, route, path]);
 
+  const preloading = !data || !route || (povOk && load !== null);
   const d = data?.days[day];
   const maxWater = useMemo(() => Math.max(0, ...(data?.legs.map((l) => l.days[day]?.waterCm ?? 0) ?? [0])), [data, day]);
   const caption = captions.filter((c) => c.dia <= day).at(-1)?.texto;
@@ -604,7 +665,9 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
           </div>
         )}
         {env && <EnvLegend env={env} />}
-        {!data && <div className="absolute inset-0 grid place-items-center text-[13px] text-white/60">Cargando el camino real…</div>}
+        {/* fundido al cambiar de día: el camión vuelve al inicio sin verse el salto */}
+        {!preloading && <div key={day} aria-hidden className="pointer-events-none absolute inset-0 bg-[#0b0f0c] animate-[surco-fade_0.7s_ease-out_forwards]" />}
+        {preloading && <Preloader load={load} hasData={!!data} />}
         {data && !povOk && route && <div className="absolute inset-0 grid place-items-center text-[13px] text-white/60">Sin trayecto para este lote</div>}
       </div>
     );
@@ -614,8 +677,9 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       <link rel="stylesheet" href="/cesium/Widgets/widgets.css" />
       <div ref={el} className="absolute inset-0" />
+      {(view === "pov" || !data) && preloading && <Preloader load={load} hasData={!!data} />}
 
-      {data && d && (
+      {data && d && !(view === "pov" && preloading) && (
         <>
           <div className="absolute left-6 top-6 flex items-center gap-3">
             <div className="hud px-5 py-3">
@@ -705,7 +769,27 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
           </div>
         </>
       )}
-      {!data && <div className="absolute inset-0 grid place-items-center text-white/60">Cargando datos reales del lote…</div>}
+    </div>
+  );
+}
+
+/** tapa la escena hasta que el camión está listo para andar: sin saltos ni tirones al montar */
+function Preloader({ load, hasData }: { load: { step: "terreno" | "alturas"; pct: number } | null; hasData: boolean }) {
+  const label = !hasData ? "Cargando datos del lote" : load?.step === "alturas" ? "Midiendo el perfil del camino" : "Cargando el terreno 3D";
+  const pct = !hasData ? 5 : load?.step === "alturas" ? 92 : 10 + Math.round((load?.pct ?? 0) * 0.78);
+  return (
+    <div className="absolute inset-0 z-10 grid place-items-center bg-[#0b0f0c]" role="status" aria-live="polite">
+      <div className="flex w-[min(320px,80%)] flex-col items-center gap-4 text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/isotipo.svg" alt="" width={44} height={44} className="animate-pulse" />
+        <div className="w-full">
+          <p className="text-[14px] font-bold">{label}…</p>
+          <p className="mt-1 text-[12px] text-white/55">El camión sale cuando el camino real está listo.</p>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-[#3CCB4E] transition-[width] duration-500" style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
