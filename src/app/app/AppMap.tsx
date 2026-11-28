@@ -2,6 +2,7 @@
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
+import { RoadCallout } from "./RoadCallout";
 import { useSurco } from "./SurcoProvider";
 
 maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
@@ -19,6 +20,10 @@ export default function AppMap() {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
+  const [mapObj, setMapObj] = useState<maplibregl.Map | null>(null);
+  const [picked, setPicked] = useState<{ id: number; lngLat: [number, number] } | null>(null);
+  const pickedRoad = picked ? roads.find((r) => r.properties.id === picked.id) : undefined;
+  const accessOf = picked ? fleet?.clients.find((c) => c.lots.some((l) => l.accessRoadIds.includes(picked.id)))?.farm ?? null : null;
 
   useEffect(() => {
     if (!el.current) return;
@@ -42,10 +47,16 @@ export default function AppMap() {
       m.addLayer({ id: "pins-n", type: "symbol", source: "pins", layout: { "text-field": ["get", "n"], "text-size": 12, "text-font": ["Open Sans Bold"], "text-allow-overlap": true }, paint: { "text-color": "#0A0D0A" } });
       m.addSource("places", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
       m.addLayer({ id: "places", type: "circle", source: "places", paint: { "circle-radius": ["match", ["get", "kind"], "base", 7, "puerto", 6, 4], "circle-color": ["match", ["get", "kind"], "base", "#3CCB4E", "puerto", "#6FB7FF", "acopio", "#D9B44A", "#ffffff"], "circle-stroke-color": "#0A0D0A", "circle-stroke-width": 1.5 } });
+      // capa invisible y ancha para tocar caminos de tierra fácil → callout (rescatado del PR #27 de Valentino)
+      m.addLayer({ id: "roads-hit", type: "line", source: "roads", filter: ["!=", ["get", "surface"], "asfalto"], paint: { "line-width": 14, "line-opacity": 0 } }, "lots-fill");
+      m.on("click", "roads-hit", (e) => { const id = Number(e.features?.[0]?.properties?.id); if (id) setPicked({ id, lngLat: [e.lngLat.lng, e.lngLat.lat] }); });
+      m.on("mouseenter", "roads-hit", () => (m.getCanvas().style.cursor = "pointer"));
+      m.on("mouseleave", "roads-hit", () => (m.getCanvas().style.cursor = ""));
       m.on("click", "lots-fill", (e) => { const id = e.features?.[0]?.properties?.id; if (id) setSelectedLot(String(id)); });
       m.on("click", "pins", (e) => { const id = e.features?.[0]?.properties?.id; if (id) setSelectedLot(String(id)); });
       for (const l of ["lots-fill", "pins"]) { m.on("mouseenter", l, () => (m.getCanvas().style.cursor = "pointer")); m.on("mouseleave", l, () => (m.getCanvas().style.cursor = "")); }
       setMapReady(true);
+      setMapObj(m);
     });
     map.current = m;
     return () => { setMapReady(false); m.remove(); };
@@ -87,5 +98,12 @@ export default function AppMap() {
     map.current.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: 160, bottom: 220, left: 320, right: 460 }, maxZoom: 13.5, duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1200 });
   }, [selectedLot, fleet]);
 
-  return <div ref={el} className="absolute inset-0" />;
+  return (
+    <>
+      <div ref={el} className="absolute inset-0" />
+      {picked && pickedRoad && mapObj && (
+        <RoadCallout map={mapObj} road={pickedRoad} lngLat={picked.lngLat} day={day} accessOf={accessOf} onClose={() => setPicked(null)} />
+      )}
+    </>
+  );
 }
