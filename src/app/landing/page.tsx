@@ -46,6 +46,7 @@ export default function Landing() {
   const [p, setP] = useState(0);
   const [reduce, setReduce] = useState(false);
   const [src, setSrc] = useState<string | null>(null);
+  const [videoOn, setVideoOn] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const curveRef = useRef<{ curve: [number, number][]; n: number }>({ curve: [[0, 0], [1, 1]], n: 1 });
   const [days, setDays] = useState<Day[]>(FALLBACK);
@@ -118,13 +119,20 @@ export default function Landing() {
       raf = requestAnimationFrame(tick);
     };
     const onScroll = () => { if (performance.now() - lastFrame > 150) { cur = wanted(); seek(cur); } };
-    // Safari no pinta frames de un <video> que nunca se reprodujo: play+pause una vez
-    const prime = () => { v.play().then(() => { v.pause(); seek(cur < 0 ? wanted() : cur); }).catch(() => {}); };
+    // React no escribe el atributo `muted` en el HTML y Safari/iOS no pintan ni dejan reproducir un video "con sonido":
+    // lo forzamos a mano antes de cargar. Además Safari no pinta frames de un <video> que nunca se reprodujo: play+pause una vez.
+    v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+    const shown = () => setVideoOn(true);
+    const prime = () => {
+      v.play().then(() => { v.pause(); seek(cur < 0 ? wanted() : cur); shown(); }).catch(() => { seek(cur < 0 ? wanted() : cur); });
+    };
     v.addEventListener("loadeddata", prime, { once: true });
+    v.addEventListener("seeked", shown, { once: true });
+    if (v.readyState >= 2) prime(); else v.load();
     v.addEventListener("seeked", onScroll);
     addEventListener("scroll", onScroll, { passive: true });
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", onScroll); v.removeEventListener("seeked", onScroll); v.removeEventListener("loadeddata", prime); };
+    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", onScroll); v.removeEventListener("seeked", onScroll); v.removeEventListener("seeked", shown); v.removeEventListener("loadeddata", prime); };
   }, [src]);
 
   const lbl = (i: number) => (i >= 0 ? `${fmtDay(days[i].date).dow.toLowerCase()} ${fmtDay(days[i].date).dd}` : "—");
@@ -132,14 +140,15 @@ export default function Landing() {
   return (
     <div className="landing">
       <div className="backdrop" aria-hidden="true">
-        {reduce ? (
-          STILLS.map((b, i) => {
-            const prev = STILL_T[i - 1] ?? -1, next = STILL_T[i + 1] ?? 2;
-            const op = vt <= STILL_T[i] ? (vt - prev) / (STILL_T[i] - prev) : (next - vt) / (next - STILL_T[i]);
-            return <img key={b} src={`/landing/${b}.webp`} alt="" style={{ opacity: Math.max(0, Math.min(1, op)) }} />;
-          })
-        ) : (
-          <video ref={video} className="road" src={src ?? undefined} poster="/landing/road-poster.webp" muted playsInline preload="auto" disableRemotePlayback tabIndex={-1} />
+        {/* fotos fijas siempre debajo: se ven con reduced-motion, mientras carga el video o si el navegador no lo pinta */}
+        {STILLS.map((b, i) => {
+          const prev = STILL_T[i - 1] ?? -1, next = STILL_T[i + 1] ?? 2;
+          const op = vt <= STILL_T[i] ? (vt - prev) / (STILL_T[i] - prev) : (next - vt) / (next - STILL_T[i]);
+          return <img key={b} src={`/landing/${b}.webp`} alt="" style={{ opacity: Math.max(0, Math.min(1, op)) }} />;
+        })}
+        {!reduce && (
+          <video ref={video} className="road" src={src ?? undefined} poster="/landing/road-poster.webp" muted playsInline preload="auto" disableRemotePlayback tabIndex={-1}
+            style={{ opacity: videoOn ? 1 : 0, transition: "opacity 400ms" }} />
         )}
         <div className="veil" />
       </div>
