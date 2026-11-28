@@ -168,7 +168,12 @@ export default function Landing() {
               <a href="#como" className="btn btn-glass">Cómo funciona</a>
             </div>
           </div>
-          <Forecast days={days} cut={cut} reopen={reopen} lbl={lbl} />
+          <figure className="hero-art rise" aria-label={`Retirá el ${lbl(Math.max(0, cut - 3))} antes de que se corte el camino el ${lbl(cut)}; el ${lbl(reopen)} reabre y llega la ola de camiones al puerto.`}>
+            <img src="/landing/hero-ruta.webp" alt="" width={992} height={883} />
+            <span className="art-tag t-pick" aria-hidden="true"><b>Retirá</b>{lbl(Math.max(0, cut - 3))}</span>
+            <span className="art-tag t-cut" aria-hidden="true"><b>Se corta</b>{lbl(cut)}</span>
+            <span className="art-tag t-wave" aria-hidden="true"><b>Ola en el puerto</b>{lbl(reopen)}</span>
+          </figure>
           <p className="scroll-hint">Bajá y mirá qué le pasa al camión cuando llueve ↓</p>
         </section>
 
@@ -278,60 +283,6 @@ export default function Landing() {
       </footer>
       <Reveal />
     </div>
-  );
-}
-
-/**
- * Gráfico del hero: los 16 días de un camino de tierra. Lluvia arriba, estado del camino abajo,
- * y los tres momentos que Surco te marca: cuándo retirar, cuándo se corta y cuándo llega la ola al puerto.
- */
-const ROAD: Record<Status, string> = { ok: "#3ccb4e", riesgo: "#e8b84a", cortado: "#ff5f57", anegado: "#4aa3ff" };
-function Forecast({ days, cut, reopen, lbl }: { days: Day[]; cut: number; reopen: number; lbl: (i: number) => string }) {
-  const n = days.length;
-  const pick = cut > 0 ? Math.max(0, cut - 3) : -1;
-  const max = Math.max(30, ...days.map((d) => d.rainMm));
-  const marks = [
-    { i: pick, cls: "m-pick", top: "Retirá", sub: lbl(pick) },
-    { i: cut, cls: "m-cut", top: "Se corta", sub: lbl(cut) },
-    { i: reopen, cls: "m-wave", top: "Ola en el puerto", sub: lbl(reopen) },
-  ].filter((m) => m.i >= 0);
-  const x = (i: number) => `${((i + 0.5) / n) * 100}%`;
-  return (
-    <figure className="forecast glass rise"
-      aria-label={`Camino a La Esperanza, próximos 16 días: retirá el ${lbl(pick)}, se corta el ${lbl(cut)} y reabre el ${lbl(reopen)}, cuando llega la ola de camiones al puerto.`}>
-      <figcaption>
-        <span className="eyebrow">Camino a La Esperanza</span>
-        <span className="fc-live"><i />Próximos 16 días</span>
-      </figcaption>
-      <div className="fc-plot" aria-hidden="true">
-        {cut >= 0 && <div className="fc-band" style={{ left: `${(cut / n) * 100}%`, width: `${(((reopen > cut ? reopen : n) - cut) / n) * 100}%` }} />}
-        {marks.map((m) => (
-          <div key={m.cls} className={`fc-mark ${m.cls}`} style={{ left: x(m.i) }}>
-            <span className="fc-tag"><b>{m.top}</b>{m.sub}</span>
-            <span className="fc-line" />
-          </div>
-        ))}
-        <div className="fc-bars">
-          {days.map((d, i) => (
-            <div key={d.date} className="fc-col">
-              {d.rainMm >= 5 && <span className="fc-mm">{Math.round(d.rainMm)}</span>}
-              <span className="fc-bar" style={{ height: `${Math.max(2, (d.rainMm / max) * 100)}%`, opacity: d.rainMm >= 20 ? 1 : 0.5, animationDelay: `${400 + i * 35}ms` }} />
-            </div>
-          ))}
-        </div>
-        <div className="fc-road">
-          {days.map((d, i) => <span key={d.date} style={{ background: ROAD[d.status], animationDelay: `${700 + i * 35}ms` }} />)}
-        </div>
-        <div className="fc-days">
-          {days.map((d, i) => <span key={d.date} className={i === pick || i === cut || i === reopen ? "on" : ""}>{fmtDay(d.date).dd}</span>)}
-        </div>
-      </div>
-      <div className="fc-legend" aria-hidden="true">
-        <span><i style={{ background: ROAD.anegado }} />Lluvia (mm)</span>
-        <span><i style={{ background: ROAD.ok }} />Transitable</span>
-        <span><i style={{ background: ROAD.cortado }} />Cortado</span>
-      </div>
-    </figure>
   );
 }
 
