@@ -1,4 +1,4 @@
-import { CalendarDays, Truck } from "lucide-react";
+import { Anchor, CalendarDays, Truck } from "lucide-react";
 import type { RoadStatus } from "@/lib/logistics";
 import { StatusPill } from "./StatusPill";
 
@@ -26,11 +26,13 @@ export interface PickupCardProps {
   to: string;
   trucks: number;
   movedByNino?: boolean;
+  /** terminal de destino: "Timbúes" */
+  dest?: string;
   onClick?: () => void;
 }
 
 /** Figma "Card/Retiro". Los datos salen de /api/schedule + /api/fleet. */
-export function PickupCard({ priority, title, detail, cut, date, from, to, trucks, onClick }: PickupCardProps) {
+export function PickupCard({ priority, title, detail, cut, date, from, to, trucks, dest, onClick }: PickupCardProps) {
   const slot = pickupWindow(from, to);
   const Tag = onClick ? "button" : "article";
   return (
@@ -55,6 +57,12 @@ export function PickupCard({ priority, title, detail, cut, date, from, to, truck
           <Truck size={15} aria-hidden />
           {trucks} {trucks === 1 ? "camión" : "camiones"}
         </span>
+        {dest && (
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <Anchor size={14} aria-hidden />
+            <span className="truncate">{dest}</span>
+          </span>
+        )}
       </p>
     </Tag>
   );

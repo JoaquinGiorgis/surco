@@ -3,6 +3,7 @@ import { CloudRain, Send } from "lucide-react";
 import { useMemo } from "react";
 import { DayCell, KPI, PickupCard, shortDay } from "@/components/ui";
 import type { RoadStatus } from "@/lib/logistics";
+import { PortCard } from "./PortCard";
 import { useSurco } from "./SurcoProvider";
 
 /** Figma "01 · Panel del día": retiros recomendados a la derecha y la red de caminos por día abajo. */
@@ -68,6 +69,7 @@ export default function PanelDelDia() {
                 detail={`${lot?.name ?? ""} · ${lot?.dirtKm.toLocaleString("es-AR", { maximumFractionDigits: 1 })} km de tierra · ${fmtT(lot?.tonnes ?? 0)} t ${lot?.crop ?? ""}`}
                 cut={cut >= 0 ? { status: "cortado", label: `Corta ${shortDay(dates[cut]).toLowerCase()}` } : { status: "ok", label: "Sin corte" }}
                 date={p.date} from={p.from} to={p.to} trucks={p.truckIds.length} movedByNino={p.movedByNino}
+                dest={p.destinationName?.replace("Puerto General San Martín", "Pto. Gral. San Martín")}
                 onClick={() => setSelectedLot(p.lotId)} />
             );
           })}
@@ -77,6 +79,8 @@ export default function PanelDelDia() {
             className="flex flex-1 items-center justify-center gap-2 rounded-full bg-grass-500 px-4 py-2.5 text-[14px] font-bold text-ink-900"><Send size={16} />Mandar a choferes</a>
         </div>
       </section>
+
+      <PortCard network={network} pickups={pickups} />
 
       {/* red de caminos por día */}
       <section className="glass-dark pointer-events-auto absolute bottom-4 left-[264px] right-[412px] rounded-panel px-4 pb-3 pt-3" aria-label="Transitabilidad de la red, día por día">
