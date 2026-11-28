@@ -5,7 +5,7 @@
 # GOP corto (-g 4) para que el scrub con el scroll busque rápido.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-RAW=public/landing/raw/video
+RAW=public/landing/raw/${ROAD_DIR:-video2}
 OUT=public/landing
 inputs=(); filt=""
 n=0

@@ -19,24 +19,31 @@ MODEL = "fal-ai/kling-video/o3/pro/image-to-video"
 BASE = "https://queue.fal.run/" + MODEL
 # status/result van por la ruta base del modelo (sin subpath)
 STATUS_BASE = "https://queue.fal.run/fal-ai/kling-video"
-DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "landing", "raw", "video")
+# v2: keyframes con el camión avanzando por el camino (scripts/compose_truck_keyframes.py + fal_truck_keyframes.py)
+DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "landing", "raw", os.environ.get("ROAD_DIR", "video2"))
 JOBS = os.path.join(DIR, "jobs.json")
 KEYS = ["key-1-seco", "key-2-nublado", "key-3-tormenta", "key-4-anegado", "key-5-amanecer"]
 
 COMMON = ("Photorealistic aerial drone footage of the flat Argentine pampas, a straight unpaved dirt road between a golden wheat field "
-          "and a green soybean field, one red grain truck with trailer on the road. Locked-off static camera on a tripod-stable drone: "
-          "the camera does not move, does not pan, does not zoom, no camera shake. The truck keeps the same shape and size, no morphing. "
-          "Smooth natural continuous motion. No text, no logos, no watermarks, no captions.")
+          "and a green soybean field. Locked-off static camera: the camera does not move, does not pan, does not zoom, no camera shake. "
+          "There is exactly ONE red grain truck with a loaded trailer, it never duplicates, never disappears, keeps the same shape and proportions, "
+          "and it always stays on the road. Its wheels turn as it drives. Smooth natural continuous motion. "
+          "No text, no logos, no watermarks, no captions.")
 
 PROMPTS = {
-    1: "Warm golden afternoon turns into an overcast grey sky as heavy clouds roll in from the horizon; the light gets flat and cool; "
-       "the red grain truck drives slowly along the dry dirt road raising a little dust. " + COMMON,
-    2: "The sky darkens to a violent thunderstorm: heavy rain starts falling, lightning flashes over the horizon, wheat bends in the wind, "
-       "the dirt road turns dark and wet with puddles; the red grain truck keeps driving slowly through the rain. " + COMMON,
-    3: "The rain keeps falling and the dirt road floods: brown muddy water spreads along the road and into the low corner of the wheat field, "
-       "the red grain truck slows down and stops in the flooded road, stuck, unable to continue. The storm calms into a grey drizzle. " + COMMON,
-    4: "Time passes: the flood water slowly recedes and drains, the clouds clear and the sun rises with warm golden light, the road dries; "
-       "the red grain truck loaded with grain starts moving again and drives along the road. Hopeful clean sunrise light. " + COMMON,
+    1: "The single red grain truck drives SLOWLY and continuously along the dirt road toward the camera, starting small in the far distance "
+       "and ending in the middle of the road exactly where it is in the last frame; it never leaves the frame and it does not speed past. "
+       "It grows gradually larger with perspective, wheels turning, a plume of dust behind it. No other vehicles appear. Meanwhile the warm golden sky "
+       "turns overcast as heavy grey clouds roll in and the light becomes flat and cool. " + COMMON,
+    2: "The red grain truck keeps driving continuously along the road toward the camera at a steady speed, wheels turning, spraying water "
+       "from the wheels as the road gets wet. The sky darkens into a violent thunderstorm: heavy rain starts falling, lightning flashes over "
+       "the horizon, the wheat bends in the wind, puddles form on the dirt road. " + COMMON,
+    3: "Heavy rain keeps falling. The red grain truck slows down gradually, splashing through the water, and comes to a complete stop on the "
+       "road while brown muddy flood water rises and spreads over the road and into the wheat field until it surrounds the stopped truck's wheels. "
+       "The storm calms into a grey drizzle. The truck stays stopped at the end. " + COMMON,
+    4: "Time passes: the flood water slowly drains and recedes from the road, the clouds clear and the sun rises with warm golden light. "
+       "Then the red grain truck starts moving again and drives forward along the drying road toward the camera, wheels turning, "
+       "a little dust behind it, getting closer to the bottom of the frame. Hopeful clean sunrise light. " + COMMON,
 }
 
 
@@ -95,7 +102,7 @@ def poll():
                 job["result"] = "ok" if url else str(r)[:300]
                 pending.remove((n, job))
                 json.dump(jobs, open(JOBS, "w"), indent=1)
-            elif code != 200 or st not in ("IN_QUEUE", "IN_PROGRESS"):
+            elif code not in (200, 202) or st not in ("IN_QUEUE", "IN_PROGRESS"):
                 print(f"clip {n}: status HTTP {code} {s}", flush=True)
         if pending:
             time.sleep(15)
