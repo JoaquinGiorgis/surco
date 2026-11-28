@@ -112,3 +112,24 @@ export function producerPort(port: PortData, destId: string | null, destName: st
     wave,
   };
 }
+
+/** Ingreso normal de camiones al Gran Rosario en plena cosecha fina (BCR: más de 70.000 por mes en noviembre ≈ 2.300 por día). */
+export const NORMAL_TRUCKS_DAY = 2300;
+const addDays = (iso: string, n: number) => new Date(Date.parse(iso + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+
+/**
+ * Qué esperar de la ola: las terminales absorben cerca del doble de lo normal (BCR: +105% el día que paró de llover en abril 2025),
+ * así que el atraso tarda en salir más o menos lo mismo que duró el corte.
+ */
+export function waveOutlook(wave: NonNullable<ReturnType<typeof findWave>>) {
+  return {
+    trucksPerDay: Math.round((NORMAL_TRUCKS_DAY * 2) / 100) * 100,
+    normalTrucksPerDay: NORMAL_TRUCKS_DAY,
+    /** último día para salir antes del corte */
+    lastOpen: addDays(wave.firstCut, -1),
+    /** hasta cuándo dura la ola */
+    until: addDays(wave.date, wave.days),
+    /** desde cuándo vuelve a lo normal */
+    normalFrom: addDays(wave.date, wave.days + 1),
+  };
+}
