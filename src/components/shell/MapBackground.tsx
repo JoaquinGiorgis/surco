@@ -17,7 +17,7 @@ const BOUNDS: maplibregl.LngLatBoundsLike = [
  * Mapa satelital full-bleed detrás del HUD. Vive en el layout, así no se recrea al cambiar de pantalla.
  * Las pantallas agregan sus capas con `useShell().map`.
  */
-export function MapBackground() {
+export function MapBackground({ showAttribution = true }: { showAttribution?: boolean }) {
   const el = useRef<HTMLDivElement>(null);
   const { setMap } = useShell();
 
@@ -51,7 +51,7 @@ export function MapBackground() {
   return (
     <>
       {/* MapLibre le pone position:relative al contenedor: el absolute va en un wrapper */}
-      <div className="absolute inset-0 [&_.maplibregl-ctrl-top-left]:left-4! [&_.maplibregl-ctrl-top-left]:top-[120px]! sm:[&_.maplibregl-ctrl-top-left]:top-[72px]! lg:[&_.maplibregl-ctrl-top-left]:left-[272px]!">
+      <div className={`absolute inset-0 ${showAttribution ? "" : "[&_.maplibregl-ctrl-top-left]:hidden!"} [&_.maplibregl-ctrl-top-left]:left-4! [&_.maplibregl-ctrl-top-left]:top-[120px]! sm:[&_.maplibregl-ctrl-top-left]:top-[72px]! lg:[&_.maplibregl-ctrl-top-left]:left-[272px]!`}>
         <div ref={el} className="h-full w-full" aria-label="Mapa satelital de la zona" role="region" />
       </div>
       {/* sombreado para que se lea el HUD (Figma: vidrio sobre satélite) */}
