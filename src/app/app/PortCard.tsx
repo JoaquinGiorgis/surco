@@ -1,6 +1,6 @@
 "use client";
 import { Anchor, Waves } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { shortDay } from "@/components/ui";
 import type { RoadStatus } from "@/lib/logistics";
 import type { PortData } from "@/lib/port";
@@ -14,33 +14,34 @@ const fmtM = (m: number) => m.toLocaleString("es-AR", { minimumFractionDigits: 2
 const fmtT = (t: number) => (t >= 1e6 ? `${(t / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 2 })} Mt` : `${Math.round(t / 1000).toLocaleString("es-AR")} mil t`);
 const ddmm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
+type Net = { date: string; status: RoadStatus; blockedKm: number }[];
+/** Día en que la red se reabre (los km cortados bajan a menos del 60% del pico): el grano retenido sale todo junto. */
+function findWave(network: Net) {
+  let pk = -1;
+  for (let i = 0; i < network.length; i++) if (blocked(network[i].status) && (pk < 0 || network[i].blockedKm > network[pk].blockedKm)) pk = i;
+  if (pk < 0) return null;
+  const peak = network[pk].blockedKm;
+  const from = network.findIndex((d) => d.blockedKm >= peak * 0.15);
+  for (let i = pk + 1; i < network.length; i++) {
+    if (network[i].date && network[i].blockedKm <= peak * 0.6) return { date: network[i].date, firstCut: network[from].date, days: i - from };
+  }
+  return null;
+}
+
 /** Lo que pasa después del lote: la ola de camiones al reabrir los caminos, el río y los buques que esperan en tus terminales. */
 export function PortCard({ network, pickups }: {
-  network: { date: string; status: RoadStatus; blockedKm: number }[];
+  network: Net;
   pickups: { destinationId: string; status: string; tonnes: number }[];
 }) {
   const [port, setPort] = useState<PortData | null>(null);
   useEffect(() => { fetch("/api/port").then((r) => r.json()).then(setPort).catch(() => {}); }, []);
 
-  // día en que la red se reabre (los km cortados bajan a menos del 60% del pico): el grano retenido sale todo junto
-  const wave = useMemo(() => {
-    let pk = -1;
-    network.forEach((d, i) => { if (blocked(d.status) && (pk < 0 || d.blockedKm > network[pk].blockedKm)) pk = i; });
-    if (pk < 0) return null;
-    const peak = network[pk].blockedKm;
-    const from = network.findIndex((d) => d.blockedKm >= peak * 0.15);
-    for (let i = pk + 1; i < network.length; i++) {
-      if (network[i].date && network[i].blockedKm <= peak * 0.6) return { date: network[i].date, firstCut: network[from].date, days: i - from };
-    }
-    return null;
-  }, [network]);
+  const wave = findWave(network);
   const held = pickups.filter((p) => p.status === "en_riesgo").reduce((s, p) => s + p.tonnes, 0);
 
-  const terminals = useMemo(() => {
-    const n = new Map<string, number>();
-    for (const p of pickups) n.set(p.destinationId, (n.get(p.destinationId) ?? 0) + 1);
-    return [...n].sort((a, b) => b[1] - a[1]).map(([id]) => id);
-  }, [pickups]);
+  const count = new Map<string, number>();
+  for (const p of pickups) count.set(p.destinationId, (count.get(p.destinationId) ?? 0) + 1);
+  const terminals = [...count].sort((a, b) => b[1] - a[1]).map(([id]) => id);
 
   if (!port) return <div className="glass-dark pointer-events-auto absolute left-[264px] top-4 h-[300px] w-[300px] animate-pulse rounded-panel motion-reduce:animate-none" aria-hidden />;
 
