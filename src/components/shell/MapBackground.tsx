@@ -36,9 +36,11 @@ export function MapBackground() {
       },
       bounds: BOUNDS,
       fitBoundsOptions: { padding },
-      attributionControl: { compact: true },
+      attributionControl: false,
       fadeDuration: reduce ? 0 : 300,
     });
+    // atribución arriba a la izquierda, debajo del top bar (abajo la tapan el sidebar, la tira y el panel)
+    m.addControl(new maplibregl.AttributionControl({ compact: true }), "top-left");
     m.on("load", () => setMap(m));
     return () => {
       setMap(null);
@@ -49,7 +51,7 @@ export function MapBackground() {
   return (
     <>
       {/* MapLibre le pone position:relative al contenedor: el absolute va en un wrapper */}
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 [&_.maplibregl-ctrl-top-left]:left-4! [&_.maplibregl-ctrl-top-left]:top-[120px]! sm:[&_.maplibregl-ctrl-top-left]:top-[72px]! lg:[&_.maplibregl-ctrl-top-left]:left-[272px]!">
         <div ref={el} className="h-full w-full" aria-label="Mapa satelital de la zona" role="region" />
       </div>
       {/* sombreado para que se lea el HUD (Figma: vidrio sobre satélite) */}

@@ -13,7 +13,7 @@ export function KPI({ label, value, hint, tone = "default", className = "" }: { 
   return (
     <div className={`rounded-card border border-white/12 bg-ink-900/45 px-4 py-3.5 ${className}`}>
       <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-on-dark/80">{label}</p>
-      <p className={`mt-2 font-mono text-[30px] font-bold leading-none tracking-[-0.02em] ${TONE[tone]}`}>{value}</p>
+      <p className={`mt-2 whitespace-nowrap font-mono text-[26px] font-bold leading-none tracking-[-0.02em] 2xl:text-[30px] ${TONE[tone]}`}>{value}</p>
       {hint && <p className="mt-2 text-[13px] text-on-dark/68">{hint}</p>}
     </div>
   );

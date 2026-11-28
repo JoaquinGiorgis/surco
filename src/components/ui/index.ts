@@ -1,5 +1,5 @@
 // Design system de Surco (#9, Figma "Componentes UI"). Catálogo vivo en /design.
-export { Button } from "./Button";
+export { BUTTON_ICON_SIZE, Button, buttonClasses } from "./Button";
 export { DayCell } from "./DayCell";
 export { ElNinoChip, ensoStrength } from "./ElNinoChip";
 export { IconButton } from "./IconButton";

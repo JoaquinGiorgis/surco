@@ -22,13 +22,14 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: LucideIcon;
 }
 
+/** Clases del botón, para aplicarlas a un <Link> que navega (así no hace falta un botón con router.push). */
+export const buttonClasses = (variant: Variant = "primary", size: Size = "md") =>
+  `inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-bold tracking-title transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grass-500 disabled:pointer-events-none disabled:opacity-45 ${VARIANT[variant]} ${SIZE[size]}`;
+export const BUTTON_ICON_SIZE = ICON;
+
 export function Button({ variant = "primary", size = "md", icon: Icon, type = "button", className = "", children, ...rest }: ButtonProps) {
   return (
-    <button
-      type={type}
-      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-bold tracking-title transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-grass-500 disabled:pointer-events-none disabled:opacity-45 ${VARIANT[variant]} ${SIZE[size]} ${className}`}
-      {...rest}
-    >
+    <button type={type} className={`${buttonClasses(variant, size)} ${className}`} {...rest}>
       {Icon && <Icon size={ICON[size]} strokeWidth={2.25} aria-hidden />}
       {children}
     </button>
