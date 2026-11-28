@@ -42,3 +42,4 @@ next-env.d.ts
 public/cesium
 
 !.env.example
+public/maplibre-gl-worker.mjs

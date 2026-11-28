@@ -5,4 +5,6 @@ const dst = "public/cesium";
 if (!existsSync(src)) process.exit(0);
 mkdirSync(dst, { recursive: true });
 for (const d of ["Workers", "Assets", "Widgets", "ThirdParty"]) cpSync(`${src}/${d}`, `${dst}/${d}`, { recursive: true });
-console.log("cesium assets -> public/cesium");
+// MapLibre 6: el worker es un módulo ESM aparte que Turbopack no empaqueta → servirlo estático
+cpSync("node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", "public/maplibre-gl-worker.mjs");
+console.log("cesium assets -> public/cesium · maplibre worker -> public/");

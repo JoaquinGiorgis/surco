@@ -4,6 +4,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 import type { Ring } from "@/lib/types";
 
+maplibregl.setWorkerUrl("/maplibre-gl-worker.mjs");
+
 const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 
 /** Mapa satelital donde el productor marca su lote haciendo click en los vértices. */
