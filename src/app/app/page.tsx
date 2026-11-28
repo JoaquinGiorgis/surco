@@ -97,7 +97,7 @@ export default function PanelDelDia() {
         </h1>
         <p className="text-[14px] leading-snug text-on-dark/68">
           {!roads.length ? null
-            : critical ? <>{storm ? `Con la tormenta de prueba del ${lbl(dates.indexOf(storm.date))}` : "Con el pronóstico real"}, los cortes empiezan el {critical} y {peak === critical ? "ese mismo día" : `el ${peak}`} llegan a {fmtT(network[peakIdx].blockedKm)} km de caminos de tierra.</>
+            : critical ? <>{storm ? "Los cortes empiezan" : "Con el pronóstico real, los cortes empiezan"} el {critical} y {peak === critical ? "ese mismo día" : `el ${peak}`} llegan a {fmtT(network[peakIdx].blockedKm)} km de caminos de tierra.</>
             : firstRisk >= 0 ? <>Pronóstico real: {fmtMm(network[rainIdx].rainMm)} mm el {lbl(rainIdx)}. Ningún camino de tierra se corta, pero el {lbl(riskIdx)} quedan {fmtT(network[riskIdx].riskKm)} km en riesgo: conviene retirar antes del {lbl(firstRisk)}.</>
             : <>Pronóstico real: {fmtMm(network[rainIdx]?.rainMm ?? 0)} mm como máximo. Los caminos de tierra aguantan.</>}
         </p>
