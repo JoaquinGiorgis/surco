@@ -32,6 +32,9 @@ type RouteData = {
   base: { name: string; geometry: { type: "LineString"; coordinates: Pt[] }; km: number } | null;
 };
 type Caption = { dia: number; texto: string };
+type Profile = { s: number[]; h: number[] };
+/** snapshots para la demo: datos + ruta + perfil de alturas ya medidos (carga en pocos segundos) */
+const SNAPSHOTS: Record<string, string> = { "lote-7": "/demo/la-celina.json" };
 type Mode = "pov" | "drone";
 type EnvInfo = { puddles: number; potholes: number; ruts: boolean; ponds: number; silos: number; barrier: boolean; spray: boolean };
 type Tele = { km: number; totalKm: number; speedKmh: number; phase: "asfalto" | "tierra" | "detenido" | "llegó"; status: RoadStatus; toCutKm: number | null; cutWaterCm: number; done: boolean };
@@ -166,15 +169,27 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
   const [env, setEnv] = useState<EnvInfo | null>(null);
   const [load, setLoad] = useState<{ step: "terreno" | "alturas"; pct: number } | null>({ step: "terreno", pct: 0 });
   const live = useRef({ day: 0, data: null as SimData | null, mode: "pov" as Mode, restart: 0, speed: 1 });
+  const snapProfile = useRef<Profile | null>(null);
 
   useEffect(() => {
+    const snap = lot ? SNAPSHOTS[lot] : undefined;
+    if (snap) {
+      fetch(snap).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j: { sim: SimData; route: RouteData; profile: Profile }) => {
+        snapProfile.current = j.profile;
+        setRoute(j.route);
+        setData(j.sim);
+      }).catch(() => fetch(`/api/sim/${token}?scenario=${scenario}&lot=${lot}`).then((r) => r.json()).then(setData));
+      return;
+    }
     fetch(`/api/sim/${token}?scenario=${scenario}${lot ? `&lot=${lot}` : ""}`).then((r) => r.json()).then(setData);
   }, [token, scenario, lot]);
   const lotId = data?.lot.id;
+  const haveRoute = !!route;
   useEffect(() => {
     if (!lotId) return;
+    if (haveRoute) return; // vino en el snapshot
     fetch(`/api/route?lot=${lotId}&scenario=${scenario}`).then((r) => (r.ok ? r.json() : null)).then((r) => setRoute(r ?? { junction: null, access: null, base: null }));
-  }, [lotId, scenario]);
+  }, [lotId, scenario, haveRoute]);
   useEffect(() => {
     fetch("/api/plan").then((r) => (r.ok ? r.json() : null)).then((p) => p?.captions && setCaptions(p.captions));
   }, []);
@@ -591,10 +606,19 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
             setLoad({ step: "terreno", pct: Math.round(100 * (1 - n / maxN)) });
           });
           const ts = tileset;
-          await Promise.race([new Promise<void>((res) => { const off = ts.allTilesLoaded.addEventListener(() => { off(); res(); }); }), wait(9000)]);
+          // con perfil ya medido (snapshot) alcanza con que carguen las teselas cercanas: espera corta
+          await Promise.race([new Promise<void>((res) => { const off = ts.allTilesLoaded.addEventListener(() => { off(); res(); }); }), wait(snapProfile.current ? 2500 : 9000)]);
           offP();
         }
         if (destroyed || v.isDestroyed()) return;
+        const cached = snapProfile.current;
+        if (cached?.s.length) {
+          prof.s = cached.s; prof.h = cached.h; drive.h = prof.h[0];
+          drive.s = 0; drive.stopped = false; drive.last = performance.now(); drive.startAt = performance.now();
+          drive.ready = true;
+          setLoad(null);
+          return;
+        }
         setLoad({ step: "alturas", pct: 0 });
         const idx: number[] = [];
         for (let i = 0; i < path.pts.length; i += 5) idx.push(i);
@@ -616,6 +640,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
           const med = fill.map((_, k) => { const w = fill.slice(Math.max(0, k - 4), k + 5).sort((a, b) => a - b); return w[w.length >> 1]; });
           prof.h = med.map((_, k) => { const w = med.slice(Math.max(0, k - 3), k + 4); return w.reduce((a, b) => a + b, 0) / w.length; });
           prof.s = idx.map((i) => path.s[i]);
+          (window as unknown as { __surcoProfile: unknown }).__surcoProfile = { lot: data.lot.id, s: prof.s, h: prof.h }; // para armar snapshots de demo
           drive.h = prof.h[0];
         }
         drive.s = 0; drive.stopped = false; drive.last = performance.now(); drive.startAt = performance.now();

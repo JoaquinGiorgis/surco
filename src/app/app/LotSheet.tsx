@@ -1,5 +1,5 @@
 "use client";
-import { Box, CalendarPlus, Link2, Route, X } from "lucide-react";
+import { Box, CalendarPlus, Link2, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -65,7 +65,6 @@ export default function LotSheet() {
   if (!found) return null;
   const { client, lot } = found;
   const cut = accessCutDay(lot.id);
-  const legs = data?.access.legs ?? [];
   const strip = dates.slice(0, 12);
   const link = typeof window !== "undefined" ? `${window.location.origin}/p/${client.token}` : `/p/${client.token}`;
   const wa = `https://wa.me/?text=${encodeURIComponent(
@@ -105,27 +104,9 @@ export default function LotSheet() {
           <Stat label="Cosecha lista" value={lot.harvestReady ? shortDay(lot.harvestReady) : "Sin dato"} hint={lot.harvestReady ? "aviso productor" : "falta confirmar"} />
         </div>
 
-        {/* acceso */}
-        <section aria-labelledby="lot-sheet-access" className="flex flex-col gap-2">
-          <h3 id="lot-sheet-access" className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.1em] text-on-dark/80">
-            <Route size={14} className="text-grass-500" aria-hidden />Cómo llega el camión
-          </h3>
-          {!data && <p className="rounded-card bg-white/6 px-3.5 py-3 text-[13px] text-on-dark/68">Cargando camino…</p>}
-          {data && legs.length === 0 && <p className="rounded-card bg-white/6 px-3.5 py-3 text-[13px] text-on-dark/68">El lote sale directo al asfalto.</p>}
-          {legs.map((l) => (
-            <div key={l.id} className="flex items-center gap-3 rounded-card bg-white/6 px-3.5 py-2.5">
-              <span className="min-w-0 flex-1 truncate text-[14px]">{l.name} · {l.surface}</span>
-              <span className="font-mono text-[12px] text-on-dark/68">{fmt(l.km, 1)} km</span>
-              {l.cutFrom
-                ? <StatusPill status="cortado" label={`Corta ${low(l.cutFrom)}${l.reopens ? ` → ${low(l.reopens)}` : ""}`} />
-                : l.status === "riesgo" ? <StatusPill status="riesgo" /> : <StatusPill status="ok" />}
-            </div>
-          ))}
-        </section>
-
         {/* 12 días */}
         {strip.length > 0 && (
-          <div className="flex gap-1 overflow-x-auto pb-1" aria-label="Estado del acceso, próximos 12 días">
+          <div className="grid grid-cols-6 gap-1.5 [&>*]:w-full" aria-label="Estado del acceso, próximos 12 días">
             {strip.map((d, i) => {
               const f = data?.forecast.find((x) => x.date === d);
               return <DayCell key={d} date={d} rainMm={f ? (scenario === "nino" ? f.rainNinoMm : f.rainMm) : 0} status={accessStatus(lot.id, i)} selected={i === day} onSelect={() => setDay(i)} />;
