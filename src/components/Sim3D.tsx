@@ -561,9 +561,14 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         const stoppedFor = drive.stopped ? (now - drive.stoppedAt) / 1000 : 0;
         // al frenar, la cámara avanza la mirada hacia el tramo cortado (charcos, agua, barrera)
         const look = posAt(Math.min(P.total, drive.s + Math.min(22, stoppedFor * 10))).p;
-        const target = C.Cartesian3.fromDegrees(look[0], look[1], drive.h + 3);
+        const target = C.Cartesian3.fromDegrees(look[0], look[1], drive.h + 2);
         const range = 46 + Math.min(14, stoppedFor * 5);
         const pitch = -0.22 - Math.min(0.12, stoppedFor * 0.05);
+        // campo de visión vertical fijo (~40°): en recuadros anchos y bajos el camión no se va al borde de abajo
+        const fr = v.camera.frustum as CesiumT.PerspectiveFrustum;
+        const aspect = v.canvas.clientWidth / Math.max(1, v.canvas.clientHeight);
+        const vfov = C.Math.toRadians(40);
+        fr.fov = aspect > 1 ? 2 * Math.atan(Math.tan(vfov / 2) * aspect) : vfov;
         v.camera.lookAt(target, new C.HeadingPitchRange(drive.camH, pitch, range));
 
         if (now - drive.lastTele > 200) {

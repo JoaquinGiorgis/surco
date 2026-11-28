@@ -1,5 +1,5 @@
 "use client";
-import { Box, CalendarPlus, Link2, X } from "lucide-react";
+import { CalendarPlus, Link2, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -128,9 +128,6 @@ export default function LotSheet() {
           <a href={wa} target="_blank" rel="noreferrer" className="glass-clear inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-bold hover:bg-white/10">
             <Link2 size={17} aria-hidden />Enviar link al productor
           </a>
-          <Link href={`/3d?token=${client.token}&lot=${lot.id}`} className="glass-clear inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-bold hover:bg-white/10">
-            <Box size={17} aria-hidden />Ver en 3D
-          </Link>
           <Link href="/app/agenda" onClick={() => setSelectedLot(null)}
             className="ml-auto inline-flex h-11 items-center gap-2 rounded-full bg-grass-500 px-5 text-[14px] font-bold text-ink-900 hover:brightness-110">
             <CalendarPlus size={17} aria-hidden />Programar retiro{next ? ` · ${low(next.date)}` : ""}
