@@ -103,7 +103,7 @@ export default function AgendaPage() {
         <div className="overflow-x-auto rounded-card border border-white/10">
           <div className="grid min-w-max" style={{ gridTemplateColumns: `180px repeat(${network.length}, 132px)` }}>
             {/* cabecera de días */}
-            <div className="sticky left-0 z-20 border-b border-white/10 bg-ink-900/85 px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-on-dark/46 backdrop-blur">
+            <div className="sticky left-0 z-20 border-b border-white/10 bg-ink-900/85 px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.1em] text-on-dark/68 backdrop-blur">
               Camión
             </div>
             {network.map((d) => (

@@ -61,10 +61,4 @@ body { background: var(--color-ink-900); color: var(--color-on-dark); font-famil
   .risk-critico { @apply bg-red-900 text-red-200; }
 }
 
-/* Alias del vidrio oscuro para Sim3D (Joaquín). Para código nuevo: `glass-dark rounded-panel`. */
-.hud {
-  @apply glass-dark;
-  border-radius: var(--radius-panel);
-}
-.hud-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .cesium-viewer-bottom { opacity: 0.6; }

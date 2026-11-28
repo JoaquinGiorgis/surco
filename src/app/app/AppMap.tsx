@@ -100,7 +100,10 @@ export default function AppMap() {
 
   return (
     <>
-      <div ref={el} className="absolute inset-0" />
+      {/* .maplibregl-map pone position:relative (CSS sin capa, le gana a Tailwind): el absoluto va en un wrapper */}
+      <div className="absolute inset-0">
+        <div ref={el} className="h-full w-full" />
+      </div>
       {picked && pickedRoad && mapObj && (
         <RoadCallout map={mapObj} road={pickedRoad} lngLat={picked.lngLat} day={day} accessOf={accessOf} onClose={() => setPicked(null)} />
       )}

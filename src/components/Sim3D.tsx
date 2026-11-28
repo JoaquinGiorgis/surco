@@ -152,17 +152,17 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
         billboard: { image: new C.CallbackProperty(() => TRUCK_SVG((data.days[cur()]?.status === "ok" ? "#3CCB4E" : "#E89B00")), false), width: 40, height: 40, heightReference: C.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY },
         label: { text: new C.CallbackProperty(() => (data.days[cur()]?.status === "ok" || data.days[cur()]?.status === "riesgo" ? "Camión · entra al lote" : "Camión · esperando en el asfalto"), false), font: "600 13px Helvetica Neue, Arial", fillColor: C.Color.WHITE, showBackground: true, backgroundColor: C.Color.fromCssColorString("#090D0A").withAlpha(0.7), pixelOffset: new C.Cartesian2(0, -36), heightReference: C.HeightReference.CLAMP_TO_GROUND, disableDepthTestDistance: Number.POSITIVE_INFINITY },
       });
-      // lluvia
+      // lluvia (con prefers-reduced-motion queda quieta: se ve cuánto llueve sin animación)
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const t0 = performance.now();
       scene.postProcessStages.add(new C.PostProcessStage({ fragmentShader: RAIN_SHADER, uniforms: {
-        time: () => (performance.now() - t0) / 1000,
+        time: () => (reduce ? 0 : (performance.now() - t0) / 1000),
         intensity: () => Math.min(1, (live.current.data?.days[cur()]?.rainMm ?? 0) / 40),
       } }));
       // cámara oblicua que encuadra lote + acceso
       const all = [...data.lot.ring, ...data.legs.flatMap((l) => l.line), data.truck];
       const sphere = C.BoundingSphere.fromPoints(all.map(([x, y]) => C.Cartesian3.fromDegrees(x, y)));
       viewer.camera.flyToBoundingSphere(sphere, { offset: new C.HeadingPitchRange(C.Math.toRadians(25), C.Math.toRadians(-38), sphere.radius * 2.6), duration: 2.5 });
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reduce) viewer.clock.onTick.addEventListener(() => { if (viewer && !viewer.isDestroyed()) viewer.camera.rotate(C.Cartesian3.normalize(sphere.center, new C.Cartesian3()), 0.00025); });
     })();
     return () => { destroyed = true; viewer?.destroy(); };
@@ -183,19 +183,19 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
       {data && d && (
         <>
           <div className="absolute left-6 top-6 flex items-center gap-3">
-            <div className="hud px-5 py-3">
-              <p className="hud-label text-[#3CCB4E]">Simulación 3D · {data.producer.farm} · {data.lot.name}</p>
+            <div className="glass-dark rounded-panel px-5 py-3">
+              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#3CCB4E]">Simulación 3D · {data.producer.farm} · {data.lot.name}</p>
               <p className="text-[17px] font-bold tracking-tight">{fmtDay(d.date)} — {d.status === "ok" ? "el camino está transitable" : d.status === "riesgo" ? "camino en riesgo" : d.status === "cortado" ? "el camino de tierra está cortado" : "el camino queda bajo agua"}</p>
             </div>
-            <div className="hud flex items-center gap-2 rounded-full px-4 py-2 text-sm">
+            <div className="glass-dark flex items-center gap-2 rounded-full px-4 py-2 text-sm">
               <span className="h-2 w-2 animate-pulse rounded-full bg-[#FF6B1A] shadow-[0_0_10px_#FF6B1A]" />
-              <span className="hud-label text-white/70">El Niño</span>
+              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-white/70">El Niño</span>
               <b className="font-mono">+{data.enso.oni?.toFixed(2)}</b>
-              <span className="text-white/45">NOAA · {data.enso.season}</span>
+              <span className="text-white/70">NOAA · {data.enso.season}</span>
             </div>
           </div>
 
-          <div className="hud absolute right-6 top-6 flex gap-1 rounded-full p-1">
+          <div className="glass-dark absolute right-6 top-6 flex gap-1 rounded-full p-1">
             {(["nino", "base"] as const).map((s) => (
               <button key={s} onClick={() => { setScenario(s); setDay(0); }}
                 className={`rounded-full px-4 py-2 text-sm font-bold ${scenario === s ? (s === "nino" ? "bg-[#FF6B1A] text-[#0A0D0A]" : "bg-[#3CCB4E] text-[#0A0D0A]") : "text-white/75"}`}>
@@ -204,16 +204,16 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
             ))}
           </div>
 
-          <div className="hud absolute right-6 top-24 w-[270px] space-y-3 p-5">
+          <div className="glass-dark rounded-panel absolute right-6 top-24 w-[270px] space-y-3 p-5">
             <Stat label="Lluvia del día" value={`${d.rainMm.toFixed(0)} mm`} color="#6FB7FF" />
             <Stat label="Agua en el camino" value={`${maxWater.toFixed(0)} cm`} color="#6FB7FF" />
             <Stat label="Acceso" value={LABEL[d.status]} color={COLOR[d.status]} />
             <Stat label="Retiro del día" value={pickup ? `${pickup.truckIds.length} camiones · ${pickup.from}–${pickup.to}` : "—"} />
             <Stat label="Grano que no sale" value={atRisk ? `${Math.round(atRisk).toLocaleString("es-AR")} t → silo bolsa` : "0 t"} color={atRisk ? "#E89B00" : undefined} />
-            <p className="pt-1 text-[11px] text-white/45">{data.scenario.label} · {data.scenario.source}. Caminos: OpenStreetMap.</p>
+            <p className="pt-1 text-[11px] text-white/70">{data.scenario.label} · {data.scenario.source}. Caminos: OpenStreetMap.</p>
           </div>
 
-          <div className="hud absolute inset-x-6 bottom-6 space-y-3 px-5 py-4">
+          <div className="glass-dark rounded-panel absolute inset-x-6 bottom-6 space-y-3 px-5 py-4">
             <div className="flex items-end gap-4">
               <button aria-label={playing ? "Pausar" : "Reproducir"} onClick={() => { if (day >= data.days.length - 1) setDay(0); setPlaying(!playing); }}
                 className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#3CCB4E] text-xl text-[#0A0D0A]">{playing ? "❚❚" : "▶"}</button>
@@ -223,7 +223,7 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
                     className={`flex flex-1 flex-col items-center gap-1.5 rounded-xl py-1.5 ${i === day ? "bg-white/10" : ""}`}>
                     <span className="block w-7 rounded" style={{ height: Math.max(3, x.rainMm * 1.1), background: x.rainMm >= 30 ? "#6FB7FF" : "rgba(255,255,255,.3)" }} />
                     <span className="h-1 w-6 rounded-full" style={{ background: COLOR[x.status] }} />
-                    <span className={`font-mono text-[11px] ${i === day ? "text-[#3CCB4E]" : "text-white/60"}`}>{x.date.slice(8)}</span>
+                    <span className={`font-mono text-[11px] ${i === day ? "text-[#3CCB4E]" : "text-white/70"}`}>{x.date.slice(8)}</span>
                   </button>
                 ))}
               </div>
@@ -232,7 +232,7 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
           </div>
         </>
       )}
-      {!data && <div className="absolute inset-0 grid place-items-center text-white/60">Cargando datos reales del lote…</div>}
+      {!data && <div className="absolute inset-0 grid place-items-center text-white/70">Cargando datos reales del lote…</div>}
     </div>
   );
 }
@@ -240,7 +240,7 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
 function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div>
-      <p className="hud-label text-white/55">{label}</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-white/70">{label}</p>
       <p className="text-[17px] font-bold tracking-tight" style={{ color }}>{value}</p>
     </div>
   );

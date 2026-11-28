@@ -8,7 +8,9 @@ import { useSurco } from "./SurcoProvider";
 
 /** Figma "01 · Panel del día": retiros recomendados a la derecha y la red de caminos por día abajo. */
 export default function PanelDelDia() {
-  const { fleet, pickups, summary, roads, day, setDay, dates, setSelectedLot, accessCutDay, plan, loading } = useSurco();
+  const { fleet, pickups, summary, roads, day, setDay, dates, setSelectedLot, accessCutDay, plan, loading, issues } = useSurco();
+  // sin agenda (y sin copia guardada) no mostramos ceros que parezcan "no pasa nada"
+  const agendaDown = !loading && !summary && issues.some((i) => i.source === "agenda" && !i.cachedAt);
 
   const lots = useMemo(() => new Map((fleet?.clients ?? []).flatMap((c) => c.lots.map((l) => [l.id, { ...l, farm: c.farm }]))), [fleet]);
 
@@ -49,18 +51,19 @@ export default function PanelDelDia() {
       <section className="glass-dark pointer-events-auto absolute bottom-4 right-4 top-4 flex w-[380px] flex-col gap-3.5 overflow-y-auto rounded-panel px-5 pb-4 pt-5" aria-label="Retiros recomendados">
         <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-grass-500">Retiros recomendados · semana</p>
         <h1 className="text-[26px] font-bold leading-[1.08] tracking-display">
-          {summary && critical ? <>Sacá {fmtT(summary.tonnesAtStake)} t antes del {critical}</> : loading ? "Cargando…" : "Sin cortes previstos"}
+          {summary && critical ? <>Sacá {fmtT(summary.tonnesAtStake)} t antes del {critical}</> : loading ? "Cargando…" : agendaDown ? "No pudimos cargar la agenda" : "Sin cortes previstos"}
         </h1>
         <p className="text-[14px] leading-snug text-on-dark/68">
           {summary ? <>Si se repite la lluvia de abril 2024, el {critical} quedan cortados {fmtT(summary.cutRoadsKm)} km de caminos de tierra.</> : null}
+          {agendaDown && <>El mapa y los caminos se siguen viendo. Los retiros y las toneladas vuelven cuando responda el servidor.</>}
         </p>
-        <div className="grid grid-cols-2 gap-2.5">
+        {!agendaDown && <div className="grid grid-cols-2 gap-2.5">
           <KPI label="No salen sin plan" value={`${fmtT(summary?.tonnesAtRisk ?? 0)} t`} hint={`${atRisk.length} lotes`} tone="warn" />
           <KPI label="En juego" value={`US$${((summary?.usdAtStake ?? 0) / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })}M`} hint="grano detrás de tierra" tone="nino" />
-        </div>
+        </div>}
         <div className="flex flex-col gap-2" aria-busy={loading}>
           {loading && Array.from({ length: 4 }, (_, i) => <div key={i} className="h-[104px] animate-pulse rounded-card bg-white/6 motion-reduce:animate-none" />)}
-          {!loading && !next.length && <p className="rounded-card bg-white/6 px-4 py-3 text-[14px] text-on-dark/68">No hay retiros programados. Cargá un cliente para empezar.</p>}
+          {!loading && !agendaDown && !next.length && <p className="rounded-card bg-white/6 px-4 py-3 text-[14px] text-on-dark/68">No hay retiros programados. Cargá un cliente para empezar.</p>}
           {next.slice(0, 6).map((p, i) => {
             const lot = lots.get(p.lotId);
             const cut = accessCutDay(p.lotId);
@@ -85,7 +88,7 @@ export default function PanelDelDia() {
         <div className="mb-2 flex items-center gap-2 text-[12px]">
           <CloudRain size={15} className="text-grass-500" />
           <span className="font-bold uppercase tracking-[0.1em] text-on-dark/80">Tu red de caminos · próximos días</span>
-          {today && <span className="ml-auto text-on-dark/68">{shortDay(today.date)} · {today.rainMm.toFixed(0)} mm · {fmtT(today.blockedKm)} km cortados</span>}
+          {today?.date && <span className="ml-auto text-on-dark/68">{shortDay(today.date)} · {today.rainMm.toFixed(0)} mm · {fmtT(today.blockedKm)} km cortados</span>}
         </div>
         <div className="flex gap-1 overflow-x-auto">
           {network.map((d, i) => d.date && <DayCell key={d.date} date={d.date} rainMm={d.rainMm} status={d.status} selected={i === day} onSelect={() => setDay(i)} />)}

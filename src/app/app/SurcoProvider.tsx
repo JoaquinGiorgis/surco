@@ -22,6 +22,33 @@ export type Plan = {
   generatedAt?: string; model?: string;
 };
 
+/** Fuente que no respondió: si había una copia guardada se usa esa (`cachedAt`), si no, falta el dato. */
+export type DataIssue = { source: string; cachedAt: string | null };
+
+const CACHE = "surco:cache:";
+/** GET JSON; si falla, devuelve la última respuesta buena guardada en este navegador (y desde cuándo). */
+async function getJson<T>(url: string): Promise<{ data: T; cachedAt: string | null }> {
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`${url} ${r.status}`);
+    const data = await r.json();
+    if (data && typeof data === "object" && "error" in data) throw new Error(String(data.error));
+    try {
+      localStorage.setItem(CACHE + url, JSON.stringify({ at: new Date().toISOString(), data }));
+    } catch {} // sin espacio o storage bloqueado: seguimos sin copia
+    return { data, cachedAt: null };
+  } catch (e) {
+    try {
+      const c = localStorage.getItem(CACHE + url);
+      if (c) {
+        const { at, data } = JSON.parse(c);
+        return { data, cachedAt: at };
+      }
+    } catch {}
+    throw e;
+  }
+}
+
 type Ctx = {
   scenario: Scenario; setScenario: (s: Scenario) => void;
   day: number; setDay: (d: number) => void;
@@ -37,6 +64,10 @@ type Ctx = {
   /** primer día con el acceso cortado/anegado (índice) o -1 */
   accessCutDay: (lotId: string) => number;
   loading: boolean;
+  /** ONI de NOAA: el de la última corrida o, si falta la agenda, el de /api/enso */
+  oni: number | null;
+  /** APIs que no respondieron en esta sesión */
+  issues: DataIssue[];
 };
 const SurcoCtx = createContext<Ctx | null>(null);
 export const useSurco = () => {
@@ -58,17 +89,29 @@ export function SurcoProvider({ children }: { children: React.ReactNode }) {
   const [planLoading, setPlanLoading] = useState(false);
   const [selectedLot, setSelectedLot] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [issues, setIssues] = useState<DataIssue[]>([]);
+  const [ensoOni, setEnsoOni] = useState<number | null>(null);
+
+  const load = useCallback(<T,>(source: string, url: string, use: (d: T) => void) =>
+    getJson<T>(url)
+      .then(({ data, cachedAt }) => {
+        use(data);
+        setIssues((xs) => [...xs.filter((x) => x.source !== source), ...(cachedAt ? [{ source, cachedAt }] : [])]);
+      })
+      .catch(() => setIssues((xs) => [...xs.filter((x) => x.source !== source), { source, cachedAt: null }])), []);
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/fleet").then((r) => r.json()).then(setFleet),
-      fetch("/api/schedule").then((r) => r.json()).then((d) => { setPickups(d.pickups ?? []); setSummary(d.summary ?? null); }),
-      fetch("/api/plan").then((r) => (r.ok ? r.json() : null)).then((p) => p && !p.error && setPlan(p)),
+    Promise.allSettled([
+      load<Fleet>("flota", "/api/fleet", setFleet),
+      load<{ pickups?: Pickup[]; summary?: Summary }>("agenda", "/api/schedule", (d) => { setPickups(d.pickups ?? []); setSummary(d.summary ?? null); }),
+      load<{ oni?: number }>("índice El Niño", "/api/enso", (e) => setEnsoOni(typeof e.oni === "number" ? e.oni : null)),
+      // el plan es opcional: si no hay, la pantalla ofrece generarlo
+      fetch("/api/plan").then((r) => (r.ok ? r.json() : null)).then((p) => p && !p.error && setPlan(p)).catch(() => {}),
     ]).finally(() => setLoading(false));
-  }, []);
+  }, [load]);
   useEffect(() => {
-    fetch(`/api/roads?scenario=${scenario}`).then((r) => r.json()).then((g) => setRoads(g.features ?? []));
-  }, [scenario]);
+    load<{ features?: RoadFeature[] }>("caminos", `/api/roads?scenario=${scenario}`, (g) => setRoads(g.features ?? []));
+  }, [scenario, load]);
 
   const roadIndex = useMemo(() => new Map(roads.map((r) => [r.properties.id, r])), [roads]);
   const lotIndex = useMemo(() => new Map((fleet?.clients ?? []).flatMap((c) => c.lots.map((l) => [l.id, l]))), [fleet]);
@@ -98,9 +141,9 @@ export function SurcoProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value: Ctx = {
-    scenario, setScenario, day, setDay, dates: summary?.dates ?? [],
+    scenario, setScenario, day, setDay, dates: summary?.dates ?? roads[0]?.properties.days.map((d) => d.date) ?? [],
     fleet, roads, pickups, summary, plan, planLoading, regeneratePlan,
-    selectedLot, setSelectedLot, accessStatus, accessCutDay, loading,
+    selectedLot, setSelectedLot, accessStatus, accessCutDay, loading, issues, oni: summary?.oni ?? ensoOni,
   };
   return <SurcoCtx.Provider value={value}>{children}</SurcoCtx.Provider>;
 }
