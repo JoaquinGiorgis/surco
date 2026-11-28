@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, Check, CloudRain, Hourglass, ListOrdered, MessageCircle, Phone, Route, Truck as TruckIcon, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./landing.css";
@@ -152,7 +152,7 @@ export default function Landing() {
       <header className="top">
         <div className="top-row">
           <Link href="/" className="logo"><img src="/brand/isotipo.svg" alt="" width={30} height={30} />surco</Link>
-          <nav className="links"><a href="#problema">Problemas</a><a href="#como">Cómo funciona</a></nav>
+          <nav className="links"><a href="#problema">Qué resuelve</a><a href="#como">Cómo funciona</a></nav>
           <Link href="/app" className="btn btn-primary btn-sm">Entrar a la app <ArrowRight size={15} /></Link>
         </div>
       </header>
@@ -162,9 +162,9 @@ export default function Landing() {
         <section className="hero">
           <div className="hero-copy">
             <h1 className="rise">El Niño corta caminos. <span className="green">Surco te dice cuáles y cuándo.</span></h1>
-            <p className="lead rise">Te avisa con hasta 16 días qué caminos de tierra se van a cortar por la lluvia, y arma los retiros para que los camiones salgan antes.</p>
+            <p className="lead rise">Sabé con 16 días qué caminos de tierra se cortan, sacá el grano antes y evitá la cola en el puerto.</p>
             <div className="ctas rise">
-              <Link href="/3d" className="btn btn-primary">Ver la demo <ArrowRight size={16} /></Link>
+              <Link href="/app" className="btn btn-primary">Probar la demo <ArrowRight size={16} /></Link>
               <a href="#como" className="btn btn-glass">Cómo funciona</a>
             </div>
           </div>
@@ -181,22 +181,16 @@ export default function Landing() {
         <section id="problema" className="problems">
           <div className="center reveal">
             <p className="eyebrow">Para transportistas y acopios</p>
-            <h2>Cuatro problemas de la cosecha con lluvia que Surco resuelve</h2>
-            <p className="lead">El 80 % del grano viaja en camión, y con 30 mm en un día un camino de tierra se corta.</p>
+            <h2>Lo que la lluvia le hace a la cosecha, y cómo lo resuelve Surco</h2>
+            <p className="lead">El 80 % del grano viaja en camión. Con 30 mm en un día un camino de tierra se corta, y cuando reabre se arma la cola en el puerto.</p>
           </div>
           <ol className="cards">
-            <Card n={1} title="Saber antes que se corte" today="Hoy te enterás cuando el chofer llama desde el barro."
-              before={{ icon: Phone, label: "Te enterás tarde" }} after={{ icon: CloudRain, label: "Aviso anticipado" }}
+            <Card n={1} title="El camino se corta" today="Hoy te enterás cuando el chofer llama desde el barro, y cada día de camión parado cuesta unos $216.000."
               fix="16 días" fixTxt="de aviso para cada camino de tierra." />
-            <Card n={2} title="No mandar camiones al barro" today="Un camión parado cuesta unos $216.000 por día de estadía."
-              before={{ icon: TruckIcon, label: "Camión parado" }} after={{ icon: Route, label: "Por asfalto" }}
-              fix="$4,3 M" fixTxt="de estadía evitada en una semana de lluvia." />
-            <Card n={3} title="Sacar primero lo que se aísla" today="Se retira por orden de pedido y lo más lejos del asfalto queda adentro."
-              before={{ icon: Hourglass, label: "Orden de pedido" }} after={{ icon: ListOrdered, label: "Orden por riesgo" }}
+            <Card n={2} title="El grano queda adentro" today="Se retira por orden de pedido, y los lotes más lejos del asfalto quedan aislados."
               fix={`${sum?.movedPickups ?? 17} retiros`} fixTxt="adelantados antes de que se corte el camino." />
-            <Card n={4} title="Avisar a todos a tiempo" today="Son decenas de llamadas a choferes, productores y puerto."
-              before={{ icon: Phone, label: "Uno por uno" }} after={{ icon: MessageCircle, label: "Un mensaje" }}
-              fix="1 plan" fixTxt="con los mensajes listos para choferes y productores." />
+            <Card n={3} title="Todos salen juntos al puerto" today="Cuando reabren los caminos sale todo el grano retenido a la vez: colas en la ruta y cupos recortados."
+              fix="~4.600" fixTxt="camiones por día en la ola, el doble de lo normal. Surco te dice qué día ir." />
           </ol>
         </section>
 
@@ -234,7 +228,7 @@ export default function Landing() {
           {[
             { n: 1, t: "Marcás tus clientes", d: "Dibujás el lote en el mapa satelital, o se lo pedís al productor por WhatsApp.", fact: "El cultivo y las toneladas se calculan solos", img: "app-nuevo-cliente", obj: "obj-pin-parcela" },
             { n: 2, t: "Surco mira cada camino", d: "Cruza los caminos de tierra con el pronóstico de lluvia y la humedad del suelo, y te dice qué día se corta cada uno.", fact: "718 caminos, 16 días hacia adelante", img: "app-panel", obj: "obj-nube-camino" },
-            { n: 3, t: "Te dice cuándo ir", d: "Arma la agenda de retiros con día y hora, y escribe el plan de la semana para choferes y productores.", fact: "El plan lo escribe Claude", img: "app-plan-ia", obj: "obj-camion-calendario" },
+            { n: 3, t: "Te dice cuándo ir", d: "Arma la agenda de retiros con día y hora, te marca qué días evitar el puerto y escribe el plan para choferes y productores.", fact: "Un mensaje en vez de decenas de llamadas", img: "app-plan-ia", obj: "obj-camion-calendario" },
           ].map((s, i) => (
             <div key={s.n} className={`step ${i % 2 ? "rev" : ""}`}>
               <div className="step-copy reveal">
@@ -254,12 +248,12 @@ export default function Landing() {
         {/* 6 · para quién */}
         <section className="who">
           <div className="center reveal">
-            <p className="eyebrow">Para quién</p>
-            <h2>Uno pronostica, tres se organizan</h2>
+            <p className="eyebrow">Para quién es</p>
+            <h2>Para el que mueve el grano, y los que esperan</h2>
           </div>
           <div className="who-grid">
             {[
-              { t: "Transportistas", d: "No mandás camiones a caminos que mañana no van a existir.", o: "obj-camion" },
+              { t: "Transportistas", d: "No mandás camiones a caminos que mañana no van a existir, ni a la cola del puerto el día de la ola.", o: "obj-camion" },
               { t: "Acopios y cooperativas", d: "Sabés cuánto grano te llega y cuándo, antes de la lluvia.", o: "obj-silo" },
               { t: "Productores", d: "Te avisa al celular el día y la hora del retiro, y si conviene embolsar.", o: "obj-celular" },
             ].map((c) => (
@@ -276,7 +270,8 @@ export default function Landing() {
         <section className="close">
           <h2 className="reveal">Sacá la cosecha <span className="green">antes que el agua</span></h2>
           <div className="ctas reveal">
-            <Link href="/3d" className="btn btn-primary">Ver la demo <ArrowRight size={16} /></Link>
+            <Link href="/app" className="btn btn-primary">Probar la demo <ArrowRight size={16} /></Link>
+            <Link href="/3d" className="btn btn-glass">Ver el camino en 3D</Link>
             <a href="https://wa.me/?text=Hola%2C%20quiero%20probar%20Surco%20con%20mis%20caminos" className="btn btn-glass">Hablemos por WhatsApp</a>
           </div>
         </section>
@@ -284,25 +279,18 @@ export default function Landing() {
 
       <footer className="foot">
         <span><img src="/brand/isotipo.svg" alt="" width={14} height={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 6 }} />surco · Hecho en Rosario · Aleph Hackathon 2026</span>
-        <span>Datos: OpenStreetMap · Open-Meteo (ERA5) · NOAA · BCR · Esri · Google</span>
+        <span>Datos: OpenStreetMap · Open-Meteo (ERA5) · NOAA · BCR · INA · MAGyP · Esri · Google</span>
       </footer>
       <Reveal />
     </div>
   );
 }
 
-type Side = { icon: LucideIcon; label: string };
-function Card({ n, title, today, before, after, fix, fixTxt }: { n: number; title: string; today: string; before: Side; after: Side; fix: string; fixTxt: string }) {
-  const B = before.icon, A = after.icon;
+function Card({ n, title, today, fix, fixTxt }: { n: number; title: string; today: string; fix: string; fixTxt: string }) {
   return (
     <li className="card glass reveal" style={{ transitionDelay: `${n * 80}ms` }}>
       <div><p className="num">0{n}</p><h3>{title}</h3></div>
       <p className="muted">{today}</p>
-      <div className="ba" role="img" aria-label={`Hoy: ${before.label}. Con Surco: ${after.label}.`}>
-        <span className="tile bad"><B size={20} />✕ {before.label}</span>
-        <ArrowRight size={14} className="arrow" />
-        <span className="tile good"><A size={20} />✓ {after.label}</span>
-      </div>
       <div className="fix">
         <p className="fix-n"><Check size={18} strokeWidth={2.6} />{fix}</p>
         <p className="muted">{fixTxt}</p>

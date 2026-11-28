@@ -2,9 +2,13 @@
 import { CloudRain, Send } from "lucide-react";
 import { useMemo } from "react";
 import { DayCell, KPI, PickupCard, shortDay } from "@/components/ui";
+import { FALLBACK_PRICES } from "@/lib/agro";
 import type { RoadStatus } from "@/lib/logistics";
 import { PortCard } from "./PortCard";
 import { useSurco } from "./SurcoProvider";
+
+const CROP: Record<string, string> = { trigo: "trigo", soja: "soja", maiz: "maíz", girasol: "girasol" };
+const price = (crop: string) => FALLBACK_PRICES[crop as keyof typeof FALLBACK_PRICES] ?? FALLBACK_PRICES.trigo;
 
 /** Figma "01 · Panel del día": retiros recomendados a la derecha y la red de caminos por día abajo. */
 export default function PanelDelDia() {
@@ -39,7 +43,13 @@ export default function PanelDelDia() {
     });
   }, [roads, dates]);
 
-  const critical = summary?.criticalDate ? shortDay(summary.criticalDate) : null;
+  // lotes cuyo acceso se corta: el título usa el PRIMER corte (no el pico) y el valor usa el precio de cada cultivo
+  const cutLots = [...lots.values()].map((l) => ({ l, cut: accessCutDay(l.id) })).filter((x) => x.cut >= 0);
+  const firstCut = cutLots.length ? Math.min(...cutLots.map((x) => x.cut)) : -1;
+  const peak = summary?.criticalDate ? shortDay(summary.criticalDate).toLowerCase() : null;
+  const critical = firstCut >= 0 && dates[firstCut] ? shortDay(dates[firstCut]).toLowerCase() : peak;
+  const stakeT = cutLots.length ? cutLots.reduce((a, x) => a + x.l.tonnes, 0) : summary?.tonnesAtStake ?? 0;
+  const stakeUsd = cutLots.length ? cutLots.reduce((a, x) => a + x.l.tonnes * price(x.l.crop), 0) : summary?.usdAtStake ?? 0;
   const today = network[day];
   const fmtT = (t: number) => Math.round(t).toLocaleString("es-AR");
 
@@ -47,16 +57,19 @@ export default function PanelDelDia() {
     <>
       {/* panel derecho */}
       <section className="glass-dark pointer-events-auto absolute bottom-4 right-4 top-4 flex w-[380px] flex-col gap-3.5 overflow-y-auto rounded-panel px-5 pb-4 pt-5" aria-label="Retiros recomendados">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-grass-500">Retiros recomendados · semana</p>
+        <div className="flex items-center gap-2">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-grass-500">Retiros recomendados · semana</p>
+          <span className="ml-auto whitespace-nowrap rounded-full bg-[#FF6B1A]/15 px-2 py-0.5 text-[10.5px] font-semibold text-[#FF9A5C]" title="Pronóstico real de 16 días con la lluvia de El Niño de abril 2024 encima">Escenario El Niño</span>
+        </div>
         <h1 className="text-[26px] font-bold leading-[1.08] tracking-display">
-          {summary && critical ? <>Sacá {fmtT(summary.tonnesAtStake)} t antes del {critical}</> : loading ? "Cargando…" : "Sin cortes previstos"}
+          {summary && critical ? <>Sacá {fmtT(stakeT)} t antes del {critical}</> : loading ? "Cargando…" : "Sin cortes previstos"}
         </h1>
         <p className="text-[14px] leading-snug text-on-dark/68">
-          {summary ? <>Si se repite la lluvia de abril 2024, el {critical} quedan cortados {fmtT(summary.cutRoadsKm)} km de caminos de tierra.</> : null}
+          {summary ? <>Con lluvias como las de abril 2024, los cortes empiezan el {critical} y el {peak} llegan a {fmtT(summary.cutRoadsKm)} km de caminos de tierra.</> : null}
         </p>
         <div className="grid grid-cols-2 gap-2.5">
-          <KPI label="No salen sin plan" value={`${fmtT(summary?.tonnesAtRisk ?? 0)} t`} hint={`${atRisk.length} lotes`} tone="warn" />
-          <KPI label="En juego" value={`US$${((summary?.usdAtStake ?? 0) / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })}M`} hint="grano detrás de tierra" tone="nino" />
+          <KPI label="Sin plan quedan adentro" value={`${fmtT(summary?.tonnesAtRisk ?? 0)} t`} hint={`${atRisk.length} lotes`} tone="warn" />
+          <KPI label="En riesgo" value={`US$${(stakeUsd / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })}M`} hint="valor del grano a sacar" tone="nino" />
         </div>
         <div className="flex flex-col gap-2" aria-busy={loading}>
           {loading && Array.from({ length: 4 }, (_, i) => <div key={i} className="h-[104px] animate-pulse rounded-card bg-white/6 motion-reduce:animate-none" />)}
@@ -66,8 +79,8 @@ export default function PanelDelDia() {
             const cut = accessCutDay(p.lotId);
             return (
               <PickupCard key={p.id} priority={i + 1} title={lot?.farm ?? p.lotId}
-                detail={`${lot?.name ?? ""} · ${lot?.dirtKm.toLocaleString("es-AR", { maximumFractionDigits: 1 })} km de tierra · ${fmtT(lot?.tonnes ?? 0)} t ${lot?.crop ?? ""}`}
-                cut={cut >= 0 ? { status: "cortado", label: `Corta ${shortDay(dates[cut]).toLowerCase()}` } : { status: "ok", label: "Sin corte" }}
+                detail={`${lot?.name ?? ""} · ${lot?.dirtKm.toLocaleString("es-AR", { maximumFractionDigits: 1 })} km de tierra · ${fmtT(lot?.tonnes ?? 0)} t ${CROP[lot?.crop ?? ""] ?? lot?.crop ?? ""}`}
+                cut={cut >= 0 ? { status: "cortado", label: `Se corta ${shortDay(dates[cut]).toLowerCase()}` } : { status: "ok", label: "Sin corte" }}
                 date={p.date} from={p.from} to={p.to} trucks={p.truckIds.length} movedByNino={p.movedByNino}
                 dest={p.destinationName?.replace("Puerto General San Martín", "Pto. Gral. San Martín")}
                 onClick={() => setSelectedLot(p.lotId)} />
