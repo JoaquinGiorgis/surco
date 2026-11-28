@@ -73,6 +73,7 @@ export default function PanelDelDia() {
   const stakeT = cutLots.reduce((a, x) => a + x.l.tonnes, 0);
   const stakeUsd = cutLots.reduce((a, x) => a + x.l.tonnes * price(x.l.crop), 0);
   const today = network[day];
+  const storm = summary?.demoStorm ?? null;
   const fmtT = (t: number) => Math.round(t).toLocaleString("es-AR");
   const fmtMm = (n: number) => n.toLocaleString("es-AR", { maximumFractionDigits: 0 });
   // primer día con el acceso del lote en riesgo (para la etiqueta de la tarjeta cuando no hay corte)
@@ -84,7 +85,12 @@ export default function PanelDelDia() {
       <section className="glass-dark pointer-events-auto absolute bottom-4 right-4 top-4 flex w-[380px] flex-col gap-3.5 overflow-y-auto rounded-panel px-5 pb-4 pt-5" aria-label="Retiros recomendados">
         <div className="flex items-center gap-2">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-grass-500">Retiros recomendados · semana</p>
-          <span className="ml-auto whitespace-nowrap rounded-full bg-grass-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-grass-500" title="Open-Meteo, próximos 16 días">Pronóstico real</span>
+          {storm ? (
+            <span className="ml-auto whitespace-nowrap rounded-full bg-warn/20 px-2 py-0.5 text-[10.5px] font-semibold text-warn"
+              title={`Pronóstico real de Open-Meteo + ${storm.mm} mm de prueba el ${shortDay(storm.date).toLowerCase()} (demo)`}>Real + tormenta de prueba</span>
+          ) : (
+            <span className="ml-auto whitespace-nowrap rounded-full bg-grass-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-grass-500" title="Open-Meteo, próximos 16 días">Pronóstico real</span>
+          )}
         </div>
         <h1 className="text-[26px] font-bold leading-[1.08] tracking-display">
           {loading || !roads.length ? "Cargando…"
@@ -94,7 +100,7 @@ export default function PanelDelDia() {
         </h1>
         <p className="text-[14px] leading-snug text-on-dark/68">
           {!roads.length ? null
-            : critical ? <>Con el pronóstico real, los cortes empiezan el {critical} y el {peak} llegan a {fmtT(network[peakIdx].blockedKm)} km de caminos de tierra.</>
+            : critical ? <>{storm ? `Con la tormenta de prueba del ${lbl(dates.indexOf(storm.date))}` : "Con el pronóstico real"}, los cortes empiezan el {critical} y el {peak} llegan a {fmtT(network[peakIdx].blockedKm)} km de caminos de tierra.</>
             : firstRisk >= 0 ? <>Pronóstico real: {fmtMm(network[rainIdx].rainMm)} mm el {lbl(rainIdx)}. Ningún camino de tierra se corta, pero el {lbl(riskIdx)} quedan {fmtT(network[riskIdx].riskKm)} km en riesgo: conviene retirar antes del {lbl(firstRisk)}.</>
             : <>Pronóstico real: {fmtMm(network[rainIdx]?.rainMm ?? 0)} mm como máximo. Los caminos de tierra aguantan.</>}
         </p>

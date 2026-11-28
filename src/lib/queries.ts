@@ -19,6 +19,8 @@ export interface RunSummary {
   movedPickups: number;
   criticalDate: string | null;
   cutRoadsKm: number;
+  /** tormenta de prueba sumada al pronóstico real (solo demo) */
+  demoStorm?: { date: string; mm: number } | null;
 }
 
 export async function lastRun(): Promise<RunSummary | null> {

@@ -14,6 +14,7 @@ export type Summary = {
   at: string; oni: number; season: string; dates: string[];
   scenario: { label: string; source: string; start?: string };
   tonnesAtStake: number; tonnesAtRisk: number; usdAtStake: number; movedPickups: number; criticalDate: string | null; cutRoadsKm: number;
+  demoStorm?: { date: string; mm: number } | null;
 };
 export type Plan = {
   resumen: string; nivelRiesgo: "bajo" | "medio" | "alto" | "critico";

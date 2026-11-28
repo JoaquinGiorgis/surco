@@ -155,7 +155,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
   token?: string; lot?: string; day?: number; compact?: boolean; onExpand?: () => void; onClose?: () => void;
 }) {
   const el = useRef<HTMLDivElement>(null);
-  const scenario = "nino" as const; // escenario del panel (lluvia El Niño sobre el horizonte de 16 días)
+  const scenario = "base" as const; // pronóstico real (Open-Meteo), igual que el panel
   const [modeState, setMode] = useState<Mode>("pov");
   const mode: Mode = compact ? "pov" : modeState;
   const [data, setData] = useState<SimData | null>(null);
@@ -174,11 +174,12 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
   useEffect(() => {
     const snap = lot ? SNAPSHOTS[lot] : undefined;
     if (snap) {
-      fetch(snap).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j: { sim: SimData; route: RouteData; profile: Profile }) => {
+      // del snapshot usamos solo el terreno y la ruta (cargan rápido); clima y estado del camino, en vivo
+      const live = fetch(`/api/sim/${token}?scenario=${scenario}&lot=${lot}`).then((r) => r.json());
+      fetch(snap).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j: { route: RouteData; profile: Profile }) => {
         snapProfile.current = j.profile;
         setRoute(j.route);
-        setData(j.sim);
-      }).catch(() => fetch(`/api/sim/${token}?scenario=${scenario}&lot=${lot}`).then((r) => r.json()).then(setData));
+      }).catch(() => {}).finally(() => live.then(setData));
       return;
     }
     fetch(`/api/sim/${token}?scenario=${scenario}${lot ? `&lot=${lot}` : ""}`).then((r) => r.json()).then(setData);
@@ -743,7 +744,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
             {d.windKmh != null && <Stat label="Viento" value={`${Math.round(d.windKmh)} km/h`} sub={d.gustKmh ? `ráfagas ${Math.round(d.gustKmh)} km/h` : undefined} />}
             {d.humidity != null && <Stat label="Humedad" value={`${Math.round(d.humidity)} %`} color={d.humidity >= 85 ? "#E89B00" : undefined} />}
             {d.soil != null && <Stat label="Suelo (0–7 cm)" value={d.soil >= 0.42 ? "Saturado" : d.soil >= 0.32 ? "Húmedo" : "Firme"} sub={`${Math.round(d.soil * 100)} % de agua`} color={d.soil >= 0.42 ? "#6FB7FF" : undefined} />}
-            <p className="pt-1 text-[11px] text-white/45">Clima: {scenario === "nino" ? "ERA5" : "Open-Meteo"} · caminos: OpenStreetMap</p>
+            <p className="pt-1 text-[11px] text-white/45">Clima: Open-Meteo (pronóstico real) · caminos: OpenStreetMap</p>
           </div>
 
           {/* camino + cosecha */}

@@ -88,16 +88,28 @@ function PortModal({ port, network, pickups, wave, outlook, onClose }: {
     <div className="pointer-events-auto fixed inset-0 z-[60] flex items-center justify-center bg-ink-900/80 p-4 text-on-dark backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-label="Después del lote: puerto y río"
         className="glass-dark flex max-h-[94vh] w-[min(1180px,96vw)] flex-col overflow-hidden rounded-sheet">
-        <header className="flex items-start gap-4 border-b border-white/10 px-7 pb-5 pt-6">
+        <header className="flex items-start gap-4 border-b border-white/10 px-7 pb-4 pt-5">
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-grass-500">Después del lote · Gran Rosario</p>
             <h2 className="mt-1 text-[30px] font-bold leading-[1.05] tracking-display">
               {wave ? <>El {day(wave.date)} se viene la <span className="text-nino">ola de camiones</span></> : "Puerto y río"}
             </h2>
-            {wave && outlook && (
-              <p className="mt-2 max-w-[72ch] text-[15px] leading-snug text-on-dark/75">
-                Ese día se reabren los caminos después de {wave.days} días cortados y sale junto todo el grano que quedó adentro.
-                Las terminales van a recibir el doble de camiones que en un día normal hasta el {day(outlook.until)}.
+            {wave && outlook ? (
+              <>
+                <p className="mt-2 max-w-[80ch] text-[15px] leading-snug text-on-dark/75">
+                  Ese día se reabren los caminos después de {wave.days} días cortados y sale junto todo el grano que quedó adentro.
+                  Las terminales van a recibir el doble de camiones que en un día normal hasta el {day(outlook.until)}.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Chip tone="nino" value={`~${fmtN(outlook.trucksPerDay)}`} label={`camiones por día en la ola (normal ~${fmtN(outlook.normalTrucksPerDay)})`} />
+                  {held > 0 && <Chip value={fmtN(held / 30)} label={`viajes tuyos retenidos (${fmtN(held)} t)`} />}
+                  <Chip tone="cut" value={`${wave.days} días`} label={`de caminos cortados desde el ${day(wave.firstCut)}`} />
+                </div>
+              </>
+            ) : (
+              <p className="mt-2 max-w-[80ch] text-[15px] leading-snug text-on-dark/75">
+                Con el pronóstico real no se cortan caminos, así que no se espera una ola: los camiones entran como siempre, unos {fmtN(NORMAL_TRUCKS_DAY)} por día.
+                Lo que hay que mirar es el río y cuántos barcos esperan carga en tus terminales.
               </p>
             )}
           </div>
@@ -106,40 +118,32 @@ function PortModal({ port, network, pickups, wave, outlook, onClose }: {
           </button>
         </header>
 
-        <div className="grid min-h-0 flex-1 grid-cols-[1fr_340px] gap-5 overflow-y-auto px-7 py-6">
-          <section className="rounded-card border border-white/10 bg-white/4 px-5 pb-4 pt-4" aria-label="Camiones por día hacia el Gran Rosario">
-            <div className="flex items-baseline gap-3">
-              <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-on-dark/80">Camiones por día hacia el Gran Rosario</p>
-              <p className="ml-auto text-[12px] text-on-dark/55">estimado</p>
-            </div>
-            <WaveChart network={network} wave={wave} outlook={outlook} />
-          </section>
-
-          <div className="flex flex-col gap-3">
-            {outlook && <Stat tone="nino" value={`~${fmtN(outlook.trucksPerDay)}`} label="camiones por día en la ola" hint={`un día normal: ~${fmtN(outlook.normalTrucksPerDay)}`} />}
-            {held > 0 && <Stat value={fmtN(held / 30)} label="viajes tuyos retenidos" hint={`${fmtN(held)} t en lotes que se cortan`} />}
-            {wave && <Stat tone="cut" value={`${wave.days} días`} label="de caminos cortados" hint={`desde el ${day(wave.firstCut)}`} />}
-          </div>
-
+        <div className="grid min-h-0 flex-1 grid-cols-[1fr_360px] gap-3 overflow-y-auto px-7 pb-3 pt-4">
           {wave && outlook && (
-            <section className="col-span-2" aria-label="Cuándo conviene ir">
-              <p className="mb-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-on-dark/80">Cuándo conviene ir</p>
-              <div className="grid grid-cols-3 gap-3">
-                <Tip tone="ok" icon={<CircleCheck size={16} />} when={`Hasta el ${day(outlook.lastOpen)}`} title="Mejor ya"
-                  text="Caminos transitables y terminales normales. Adelantá todo lo que puedas: cada viaje que sale ahora no hace fila después." />
-                <Tip tone="nino" icon={<Moon size={16} />} when={`Del ${day(wave.date)} al ${day(outlook.until)}`} title="Solo con cupo, de noche"
-                  text="Con turno STOP confirmado antes de salir, y llegando entre las 22 y las 6 h, cuando la fila en los accesos es más corta." />
-                <Tip tone="muted" icon={<CircleCheck size={16} />} when={`Desde el ${day(outlook.normalFrom)}`} title="Vuelve a lo normal"
-                  text="Se descomprimen las terminales. Lo que no sea urgente, programalo para estos días." />
-              </div>
-            </section>
+            <>
+              <section className="rounded-card border border-white/10 bg-white/4 px-5 pb-3 pt-4" aria-label="Camiones por día hacia el Gran Rosario">
+                <div className="flex items-baseline gap-3">
+                  <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-on-dark/80">Camiones por día hacia el Gran Rosario</p>
+                  <p className="ml-auto text-[12px] text-on-dark/55">estimado</p>
+                </div>
+                <WaveChart network={network} wave={wave} outlook={outlook} />
+              </section>
+              <section className="flex flex-col gap-2.5" aria-label="Cuándo conviene ir">
+                <Tip tone="ok" icon={<CircleCheck size={15} />} when={`Hasta el ${day(outlook.lastOpen)}`} title="Mejor ya"
+                  text="Lo que sale ahora no hace fila después." />
+                <Tip tone="nino" icon={<Moon size={15} />} when={`Del ${day(wave.date)} al ${day(outlook.until)}`} title="Solo con cupo, de noche"
+                  text="Con turno STOP, llegando de 22 a 6 h." />
+                <Tip tone="muted" icon={<CircleCheck size={15} />} when={`Desde el ${day(outlook.normalFrom)}`} title="Vuelve a lo normal"
+                  text="Programá acá lo que no sea urgente." />
+              </section>
+            </>
           )}
 
-          <section className="rounded-card border border-white/10 bg-white/4 px-5 pb-4 pt-4" aria-label="Paraná en Rosario">
+          <section className="rounded-card border border-white/10 bg-white/4 px-5 pb-3 pt-4" aria-label="Paraná en Rosario">
             <RiverChart port={port} />
           </section>
 
-          <section className="rounded-card border border-white/10 bg-white/4 px-5 pb-4 pt-4" aria-label="Buques anunciados en tus terminales">
+          <section className="rounded-card border border-white/10 bg-white/4 px-5 pb-3 pt-4" aria-label="Buques anunciados en tus terminales">
             <Terminals port={port} ids={terminals} />
           </section>
         </div>
@@ -153,14 +157,13 @@ function PortModal({ port, network, pickups, wave, outlook, onClose }: {
   );
 }
 
-function Stat({ value, label, hint, tone }: { value: string; label: string; hint: string; tone?: "nino" | "cut" }) {
+function Chip({ value, label, tone }: { value: string; label: string; tone?: "nino" | "cut" }) {
   const c = tone === "nino" ? "text-nino" : tone === "cut" ? "text-cut" : "text-on-dark";
   return (
-    <div className="flex flex-1 flex-col justify-center rounded-card border border-white/10 bg-white/4 px-4 py-3">
-      <p className={`font-mono text-[30px] font-bold leading-none tracking-[-0.02em] ${c}`}>{value}</p>
-      <p className="mt-1.5 text-[14px] font-bold">{label}</p>
-      <p className="text-[13px] text-on-dark/60">{hint}</p>
-    </div>
+    <span className="inline-flex items-baseline gap-2 rounded-full border border-white/12 bg-white/5 px-3.5 py-1.5">
+      <b className={`font-mono text-[17px] ${c}`}>{value}</b>
+      <span className="text-[13px] text-on-dark/70">{label}</span>
+    </span>
   );
 }
 
@@ -168,10 +171,10 @@ function Tip({ tone, icon, when, title, text }: { tone: "ok" | "nino" | "muted";
   const box = tone === "ok" ? "border-grass-500/35 bg-grass-500/8" : tone === "nino" ? "border-nino/40 bg-nino/10" : "border-white/12 bg-white/4";
   const ink = tone === "ok" ? "text-grass-500" : tone === "nino" ? "text-nino" : "text-on-dark/60";
   return (
-    <div className={`rounded-card border px-4 py-3.5 ${box}`}>
+    <div className={`flex flex-1 flex-col justify-center rounded-card border px-4 py-2.5 ${box}`}>
       <p className={`flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.08em] ${ink}`}>{icon}{when}</p>
-      <p className="mt-1.5 text-[17px] font-bold leading-tight">{title}</p>
-      <p className="mt-1 text-[13px] leading-snug text-on-dark/70">{text}</p>
+      <p className="mt-1 text-[16px] font-bold leading-tight">{title}</p>
+      <p className="mt-0.5 truncate text-[12.5px] text-on-dark/70" title={text}>{text}</p>
     </div>
   );
 }
@@ -198,7 +201,7 @@ function WaveChart({ network, wave, outlook }: { network: Net; wave: Wave | null
     return { date, trucks: normal * (1 - 0.75 * frac), kind: frac >= 0.15 ? "cut" : "open" };
   });
 
-  const W = 760, H = 230, top = 30, bottom = 34, left = 4;
+  const W = 760, H = 165, top = 30, bottom = 34, left = 4;
   const max = normal * 2.15;
   const bw = (W - left) / n;
   const y = (v: number) => top + (1 - v / max) * (H - top - bottom);
@@ -254,7 +257,7 @@ function RiverChart({ port }: { port: PortData }) {
   const overAlert = !!peak && peak.m >= river.alert;
   const monthAgo = river.obs[Math.max(0, river.obs.length - 30)];
 
-  const W = 520, H = 170, padL = 30, padB = 18, padT = 8;
+  const W = 560, H = 112, padL = 30, padB = 18, padT = 8;
   const t0 = Date.parse(first.date), t1 = Date.parse((fc[fc.length - 1] ?? last).date);
   const vals = [...obs.map((o) => o.m), ...fc.flatMap((d) => [d.m, d.hi ?? d.m, d.lo ?? d.m]), river.alert];
   const lo = Math.floor((Math.min(...vals) - 0.1) * 2) / 2, hi = Math.ceil((Math.max(...vals) + 0.1) * 2) / 2;
@@ -319,7 +322,7 @@ function Terminals({ port, ids }: { port: PortData; ids: string[] }) {
     <>
       <div className="flex items-baseline gap-2">
         <Ship size={16} className="self-center text-grass-500" aria-hidden />
-        <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-on-dark/80">Buques anunciados en tus terminales</p>
+        <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-on-dark/80">Buques en tus terminales</p>
       </div>
       <ul className="mt-4 flex flex-col gap-4">
         {rows.map(({ id, p }) => (
@@ -344,7 +347,6 @@ function Terminals({ port, ids }: { port: PortData; ids: string[] }) {
           <li key={k} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: grainColor(k) }} />{grainLabel(k)}</li>
         ))}
       </ul>
-      <p className="mt-3 text-[13px] leading-snug text-on-dark/60">Toneladas en barcos que van a cargar en las próximas semanas. Con tanto trigo anunciado, las terminales necesitan que llegue el grano.</p>
     </>
   );
 }

@@ -69,9 +69,20 @@ async function fetchWeatherGrid(analog = false) {
   });
 }
 
-export async function refresh(sql: Sql) {
+/** Tormenta de prueba para la demo: se suma al pronóstico real ese día (y la mitad al siguiente). Queda marcada en el resumen. */
+export type DemoStorm = { date: string; mm: number };
+
+export async function refresh(sql: Sql, opts: { storm?: DemoStorm | null } = {}) {
   const t0 = Date.now();
   const [{ oni, season }, grid, analog] = await Promise.all([fetchOni(), fetchWeatherGrid(false), fetchWeatherGrid(true)]);
+  const storm = opts.storm ?? null;
+  if (storm) {
+    const next = shiftDate(storm.date, 1);
+    for (const p of grid) for (const d of p.days) {
+      if (d.date === storm.date) d.rainMm += storm.mm;
+      else if (d.date === next) d.rainMm += Math.round(storm.mm * 0.55);
+    }
+  }
   const factor = ninoRainFactor(oni);
   const dates = grid[0].days.slice(PAST_DAYS).map((d) => d.date);
   // el análogo se re-fecha al horizonte actual: día i de abril 2024 → día i desde hoy
@@ -174,6 +185,7 @@ export async function refresh(sql: Sql) {
     movedPickups: res.pickups.filter((p) => p.movedByNino).length,
     criticalDate: blockedKmByDay[0]?.date ?? null,
     cutRoadsKm: blockedKmByDay[0]?.km ?? 0,
+    demoStorm: storm,
     ms: Date.now() - t0,
   };
   await sql.query(`CREATE TABLE IF NOT EXISTS runs (id serial PRIMARY KEY, at timestamptz DEFAULT now(), summary jsonb NOT NULL)`);
