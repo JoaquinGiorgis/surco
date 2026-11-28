@@ -12,7 +12,8 @@ const price = (crop: string) => FALLBACK_PRICES[crop as keyof typeof FALLBACK_PR
 
 /** Figma "01 · Panel del día": retiros recomendados a la derecha y la red de caminos por día abajo. */
 export default function PanelDelDia() {
-  const { fleet, pickups, summary, roads, day, setDay, dates, setSelectedLot, accessCutDay, plan, loading } = useSurco();
+  const { fleet, pickups, summary, roads, day, setDay, dates, setSelectedLot, accessCutDay, accessStatus, scenario, setScenario, plan, loading } = useSurco();
+  const real = scenario === "base";
 
   const lots = useMemo(() => new Map((fleet?.clients ?? []).flatMap((c) => c.lots.map((l) => [l.id, { ...l, farm: c.farm }]))), [fleet]);
 
@@ -55,19 +56,28 @@ export default function PanelDelDia() {
       }
       const status: RoadStatus = blockedKm / (dirtKm || 1) > 0.5 && dates[i] && roads.some((r) => r.properties.days[i]?.status === "anegado") ? "anegado"
         : blockedKm / (dirtKm || 1) > 0.15 ? "cortado" : (blockedKm + riskKm) / (dirtKm || 1) > 0.1 ? "riesgo" : "ok";
-      return { date: dates[i] ?? "", rainMm: cnt ? rain / cnt : 0, status, blockedKm };
+      return { date: dates[i] ?? "", rainMm: cnt ? rain / cnt : 0, status, blockedKm, riskKm };
     });
   }, [roads, dates]);
 
   // lotes cuyo acceso se corta: el título usa el PRIMER corte (no el pico) y el valor usa el precio de cada cultivo
   const cutLots = [...lots.values()].map((l) => ({ l, cut: accessCutDay(l.id) })).filter((x) => x.cut >= 0);
   const firstCut = cutLots.length ? Math.min(...cutLots.map((x) => x.cut)) : -1;
-  const peak = summary?.criticalDate ? shortDay(summary.criticalDate).toLowerCase() : null;
-  const critical = firstCut >= 0 && dates[firstCut] ? shortDay(dates[firstCut]).toLowerCase() : peak;
-  const stakeT = cutLots.length ? cutLots.reduce((a, x) => a + x.l.tonnes, 0) : summary?.tonnesAtStake ?? 0;
-  const stakeUsd = cutLots.length ? cutLots.reduce((a, x) => a + x.l.tonnes * price(x.l.crop), 0) : summary?.usdAtStake ?? 0;
+  // todo sale de los caminos del escenario elegido (no del resumen del escenario El Niño)
+  const argmax = (f: (d: (typeof network)[number]) => number) => network.reduce((b, d, i) => (f(d) > f(network[b]) ? i : b), 0);
+  const peakIdx = argmax((d) => d.blockedKm), riskIdx = argmax((d) => d.riskKm), rainIdx = argmax((d) => d.rainMm);
+  const lbl = (i: number) => (dates[i] ? shortDay(dates[i]).toLowerCase() : "");
+  const hasCuts = (network[peakIdx]?.blockedKm ?? 0) > 0.5;
+  const firstRisk = network.findIndex((d) => d.riskKm > 0.5);
+  const peak = hasCuts ? lbl(peakIdx) : null;
+  const critical = firstCut >= 0 && dates[firstCut] ? lbl(firstCut) : peak;
+  const stakeT = cutLots.reduce((a, x) => a + x.l.tonnes, 0);
+  const stakeUsd = cutLots.reduce((a, x) => a + x.l.tonnes * price(x.l.crop), 0);
   const today = network[day];
   const fmtT = (t: number) => Math.round(t).toLocaleString("es-AR");
+  const fmtMm = (n: number) => n.toLocaleString("es-AR", { maximumFractionDigits: 0 });
+  // primer día con el acceso del lote en riesgo (para la etiqueta de la tarjeta cuando no hay corte)
+  const riskDay = (lotId: string) => dates.findIndex((_, i) => accessStatus(lotId, i) === "riesgo");
 
   return (
     <>
@@ -75,17 +85,38 @@ export default function PanelDelDia() {
       <section className="glass-dark pointer-events-auto absolute bottom-4 right-4 top-4 flex w-[380px] flex-col gap-3.5 overflow-y-auto rounded-panel px-5 pb-4 pt-5" aria-label="Retiros recomendados">
         <div className="flex items-center gap-2">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-grass-500">Retiros recomendados · semana</p>
-          <span className="ml-auto whitespace-nowrap rounded-full bg-[#FF6B1A]/15 px-2 py-0.5 text-[10.5px] font-semibold text-[#FF9A5C]" title="Pronóstico real de 16 días con la lluvia de El Niño de abril 2024 encima">Escenario El Niño</span>
+        </div>
+        <div role="radiogroup" aria-label="Escenario de lluvia" className="-mt-1 grid grid-cols-2 gap-1 rounded-full bg-white/6 p-1 text-[12.5px] font-bold">
+          {([["base", "Pronóstico real"], ["nino", "Escenario El Niño"]] as const).map(([k, t]) => (
+            <button key={k} type="button" role="radio" aria-checked={scenario === k} onClick={() => setScenario(k)}
+              title={k === "base" ? "Open-Meteo, próximos 16 días" : "La lluvia real de abril 2024 (El Niño) sobre los próximos 16 días"}
+              className={`rounded-full px-3 py-1.5 transition ${scenario === k ? (k === "base" ? "bg-grass-500 text-ink-900" : "bg-[#FF6B1A] text-ink-900") : "text-on-dark/70 hover:text-on-dark"}`}>{t}</button>
+          ))}
         </div>
         <h1 className="text-[26px] font-bold leading-[1.08] tracking-display">
-          {summary && critical ? <>Sacá {fmtT(stakeT)} t antes del {critical}</> : loading ? "Cargando…" : "Sin cortes previstos"}
+          {loading || !roads.length ? "Cargando…"
+            : critical ? <>Sacá {fmtT(stakeT)} t antes del {critical}</>
+            : firstRisk >= 0 ? <>Llueve el {lbl(rainIdx)}: caminos en riesgo</>
+            : "Sin cortes en 16 días"}
         </h1>
         <p className="text-[14px] leading-snug text-on-dark/68">
-          {summary ? <>Con lluvias como las de abril 2024, los cortes empiezan el {critical} y el {peak} llegan a {fmtT(summary.cutRoadsKm)} km de caminos de tierra.</> : null}
+          {!roads.length ? null
+            : critical ? <>{real ? "Con el pronóstico real" : "Con lluvias como las de abril 2024"}, los cortes empiezan el {critical} y el {peak} llegan a {fmtT(network[peakIdx].blockedKm)} km de caminos de tierra.</>
+            : firstRisk >= 0 ? <>Pronóstico real: {fmtMm(network[rainIdx].rainMm)} mm el {lbl(rainIdx)}. Ningún camino de tierra se corta, pero el {lbl(riskIdx)} quedan {fmtT(network[riskIdx].riskKm)} km en riesgo: conviene retirar antes del {lbl(firstRisk)}.</>
+            : <>Pronóstico real: {fmtMm(network[rainIdx]?.rainMm ?? 0)} mm como máximo. Los caminos de tierra aguantan.</>}
         </p>
         <div className="grid grid-cols-2 gap-2.5">
-          <KPI label="Sin plan quedan adentro" value={`${fmtT(summary?.tonnesAtRisk ?? 0)} t`} hint={`${atRisk.length} lotes`} tone="warn" />
-          <KPI label="En riesgo" value={`US$${(stakeUsd / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })}M`} hint="valor del grano a sacar" tone="nino" />
+          {critical ? (
+            <>
+              <KPI label="Sin plan quedan adentro" value={`${fmtT(real ? 0 : summary?.tonnesAtRisk ?? 0)} t`} hint={real ? "la flota llega" : `${atRisk.length} lotes`} tone="warn" />
+              <KPI label="En riesgo" value={`US$${(stakeUsd / 1e6).toLocaleString("es-AR", { maximumFractionDigits: 1 })}M`} hint="valor del grano a sacar" tone="nino" />
+            </>
+          ) : (
+            <>
+              <KPI label="Lluvia máxima" value={`${fmtMm(network[rainIdx]?.rainMm ?? 0)} mm`} hint={lbl(rainIdx)} tone="warn" />
+              <KPI label="Caminos en riesgo" value={`${fmtT(network[riskIdx]?.riskKm ?? 0)} km`} hint={firstRisk >= 0 ? `desde el ${lbl(firstRisk)}` : "ninguno"} tone="nino" />
+            </>
+          )}
         </div>
         <div className="flex flex-col gap-2" aria-busy={loading}>
           {loading && Array.from({ length: 4 }, (_, i) => <div key={i} className="h-[104px] animate-pulse rounded-card bg-white/6 motion-reduce:animate-none" />)}
@@ -97,7 +128,8 @@ export default function PanelDelDia() {
               <PickupCard key={p.id} priority={i + 1} title={lot?.farm ?? p.lotId}
                 detail={`${lot?.name ?? ""} · ${lot?.dirtKm.toLocaleString("es-AR", { maximumFractionDigits: 1 })} km de tierra · ${fmtT(lot?.tonnes ?? 0)} t ${CROP[lot?.crop ?? ""] ?? lot?.crop ?? ""}`}
                 report={reportOf(p.lotId)}
-                cut={cut >= 0 ? { status: "cortado", label: `Se corta ${shortDay(dates[cut]).toLowerCase()}` } : { status: "ok", label: "Sin corte" }}
+                cut={cut >= 0 ? { status: "cortado", label: `Se corta ${lbl(cut)}` }
+                  : riskDay(p.lotId) >= 0 ? { status: "riesgo", label: `Riesgo ${lbl(riskDay(p.lotId))}` } : { status: "ok", label: "Sin corte" }}
                 date={p.date} from={p.from} to={p.to} trucks={p.truckIds.length} movedByNino={p.movedByNino}
                 dest={p.destinationName?.replace("Puerto General San Martín", "Pto. Gral. San Martín")}
                 onClick={() => setSelectedLot(p.lotId)} />

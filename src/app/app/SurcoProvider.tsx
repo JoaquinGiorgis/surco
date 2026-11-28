@@ -48,7 +48,8 @@ export const useSurco = () => {
 const RANK: Record<RoadStatus, number> = { ok: 0, riesgo: 1, cortado: 2, anegado: 3 };
 
 export function SurcoProvider({ children }: { children: React.ReactNode }) {
-  const [scenario, setScenario] = useState<Scenario>("nino");
+  // por defecto el pronóstico real (Open-Meteo); el escenario El Niño queda a un toque en el panel
+  const [scenario, setScenario] = useState<Scenario>("base");
   const [day, setDay] = useState(0);
   const [fleet, setFleet] = useState<Fleet | null>(null);
   const [roads, setRoads] = useState<RoadFeature[]>([]);
