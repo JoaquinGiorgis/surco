@@ -33,6 +33,7 @@ type RouteData = {
 };
 type Caption = { dia: number; texto: string };
 type Mode = "pov" | "drone";
+type EnvInfo = { puddles: number; potholes: number; ruts: boolean; ponds: number; silos: number; barrier: boolean; spray: boolean };
 type Tele = { km: number; totalKm: number; speedKmh: number; phase: "asfalto" | "tierra" | "detenido" | "llegó"; status: RoadStatus; toCutKm: number | null; cutWaterCm: number; done: boolean };
 
 const COLOR: Record<RoadStatus, string> = { ok: "#1F9D47", riesgo: "#E89B00", cortado: "#E0433F", anegado: "#2F7DF6" };
@@ -87,7 +88,7 @@ function buildPath(route: RouteData, legs: Leg[]): Path | null {
   const jEnd = base[base.length - 1];
   let jIdx = 0, jd = Infinity;
   pts.forEach((p, i) => { const d = dist(p, jEnd); if (d < jd) { jd = d; jIdx = i; } });
-  const from = s.findIndex((x) => x >= s[jIdx] - 2500);
+  const from = s.findIndex((x) => x >= s[jIdx] - 1200);
   const P = pts.slice(from), S = s.slice(from).map((x) => x - s[from]);
   const dirtFrom = jIdx - from;
   const leg = P.map((p, i) => {
@@ -122,7 +123,7 @@ void main(void){
     float v = 1.0 - sin(hash(floor(uv.x * 100.0)) * 2.0);
     float b = clamp(abs(sin(20.0 * time * v + uv.y * (5.0 / (2.0 + v)))) - 0.95, 0.0, 1.0) * 20.0;
     vec3 drop = vec3(0.7, 0.76, 0.82) * v * b;
-    col = mix(col, col * vec3(0.52, 0.57, 0.63), intensity * 0.8) + drop * 0.45 * intensity;
+    col = mix(col, col * vec3(0.62, 0.66, 0.7), intensity * 0.6) + drop * 0.22 * intensity;
   }
   col += vec3(0.75, 0.8, 0.95) * flash;
   out_FragColor = vec4(col, 1.0);
@@ -147,7 +148,9 @@ const TRUCK_PARTS: [number, number, number, number, number, string][] = [
 /**
  * `compact`: solo el POV del camión, sin paneles, para embeber (ficha del lote). El día lo controla el padre.
  */
-export default function Sim3D({ token = "demo", lot, day: dayProp, compact = false }: { token?: string; lot?: string; day?: number; compact?: boolean }) {
+export default function Sim3D({ token = "demo", lot, day: dayProp, compact = false, onExpand, onClose }: {
+  token?: string; lot?: string; day?: number; compact?: boolean; onExpand?: () => void; onClose?: () => void;
+}) {
   const el = useRef<HTMLDivElement>(null);
   const scenario = "nino" as const; // escenario del panel (lluvia El Niño sobre el horizonte de 16 días)
   const [modeState, setMode] = useState<Mode>("pov");
@@ -159,7 +162,9 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
   const day = Math.min(dayProp ?? dayState, Math.max(0, (data?.days.length ?? 1) - 1));
   const [playing, setPlaying] = useState(false);
   const [tele, setTele] = useState<Tele | null>(null);
-  const live = useRef({ day: 0, data: null as SimData | null, mode: "pov" as Mode, restart: 0 });
+  const [speed, setSpeed] = useState(1);
+  const [env, setEnv] = useState<EnvInfo | null>(null);
+  const live = useRef({ day: 0, data: null as SimData | null, mode: "pov" as Mode, restart: 0, speed: 1 });
 
   useEffect(() => {
     fetch(`/api/sim/${token}?scenario=${scenario}${lot ? `&lot=${lot}` : ""}`).then((r) => r.json()).then(setData);
@@ -176,7 +181,8 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
     live.current.day = day;
     live.current.data = data;
     live.current.mode = mode;
-  }, [day, data, mode]);
+    live.current.speed = speed;
+  }, [day, data, mode, speed]);
 
   const path = useMemo(() => (route && data ? buildPath(route, data.legs) : null), [route, data]);
   const povOk = !!path;
@@ -225,6 +231,8 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
             }
           }
           if (destroyed || v.isDestroyed() || !tiles) return;
+          tiles.maximumScreenSpaceError = 8; // más detalle de cerca (POV)
+          tiles.shadows = C.ShadowMode.RECEIVE_ONLY;
           scene.primitives.add(tiles);
           scene.globe.show = false;
           cls = C.ClassificationType.CESIUM_3D_TILE;
@@ -233,6 +241,11 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         }
       }
       if (destroyed || v.isDestroyed()) return;
+      scene.postProcessStages.fxaa.enabled = true;
+      // sol real de esa fecha a media tarde: el camión proyecta sombra sobre el camino (solo en días secos)
+      v.shadowMap.softShadows = true;
+      v.shadowMap.maximumDistance = 400;
+      v.clock.shouldAnimate = false;
       const cur = () => live.current.day;
       const pov = () => live.current.mode === "pov" && !!path;
       const col = (s: RoadStatus, a = 1) => C.Color.fromCssColorString(COLOR[s]).withAlpha(a);
@@ -263,7 +276,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
       for (const l of data.legs) {
         v.entities.add({ polygon: { hierarchy: new C.PolygonHierarchy(C.Cartesian3.fromDegreesArray(l.water.flat())), classificationType: cls,
           material: new C.ColorMaterialProperty(new C.CallbackProperty(() => C.Color.fromCssColorString(pov() ? "#5D7486" : "#4F8FC0").withAlpha(Math.min(pov() ? 0.7 : 0.8, (l.days[cur()]?.waterCm ?? 0) / 12)), false)) } });
-        v.entities.add({ polyline: { positions: C.Cartesian3.fromDegreesArray(l.line.flat()), width: new C.CallbackProperty(() => (pov() ? 3 : 7), false), clampToGround: true, classificationType: cls,
+        v.entities.add({ polyline: { positions: C.Cartesian3.fromDegreesArray(l.line.flat()), show: new C.CallbackProperty(() => !pov(), false), width: 7, clampToGround: true, classificationType: cls,
           material: new C.PolylineGlowMaterialProperty({ glowPower: 0.25, color: new C.CallbackProperty(() => col(l.days[cur()]?.status ?? "ok", pov() ? 0.6 : 1), false) as unknown as CesiumT.Color }) } });
       }
       // camión en vista dron: ícono en el empalme con el asfalto
@@ -312,6 +325,136 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         return { p: [P.pts[lo][0] + (P.pts[hi][0] - P.pts[lo][0]) * t, P.pts[lo][1] + (P.pts[hi][1] - P.pts[lo][1]) * t], i: lo };
       };
       const statusAt = (i: number, d: number): RoadStatus => { const li = path!.leg[i]; return li < 0 ? "ok" : data.legs[li].days[d]?.status ?? "ok"; };
+      const waterAt = (i: number, d: number) => { const li = path!.leg[i]; return li < 0 ? 0 : data.legs[li].days[d]?.waterCm ?? 0; };
+      // lluvia de los últimos 3 días (el barro y los charcos duran)
+      const rain3 = (d: number) => data.days.slice(Math.max(0, d - 2), d + 1).reduce((a, x) => a + x.rainMm, 0);
+
+      /* ───────── entorno del día: charcos, baches, huellas, agua en los lotes, corte, silo bolsa ─────────
+         Ilustrativo pero derivado de los datos: cantidad y tamaño según la lámina de agua del tramo y la lluvia acumulada.
+         Se reconstruye (estático, barato) cada vez que cambia el día. */
+      const rnd = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+      const off = (p: Pt, b: number, fwd: number, right: number): Pt => [
+        p[0] + (Math.sin(b) * fwd + Math.cos(b) * right) / mLng(p[1]),
+        p[1] + (Math.cos(b) * fwd - Math.sin(b) * right) / M_LAT,
+      ];
+      const inRing = (p: Pt, ring: Pt[]) => {
+        let ins = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [xi, yi] = ring[i], [xj, yj] = ring[j];
+          if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) ins = !ins;
+        }
+        return ins;
+      };
+      let envEnts: CesiumT.Entity[] = [];
+      const add = (e: CesiumT.Entity.ConstructorOptions) => { const x = v.entities.add(e); envEnts.push(x); return x; };
+      const ground = (p: Pt, a: number, b: number, rot: number, color: string, alpha: number) =>
+        add({ position: C.Cartesian3.fromDegrees(p[0], p[1]), ellipse: { semiMajorAxis: Math.max(a, b), semiMinorAxis: Math.min(a, b), rotation: rot, classificationType: cls, material: C.Color.fromCssColorString(color).withAlpha(alpha) } });
+      const boxAt = (p: Pt, heading: number, up: number, dims: [number, number, number], color: string) =>
+        add({ position: C.Cartesian3.fromDegrees(p[0], p[1], up), orientation: C.Transforms.headingPitchRollQuaternion(C.Cartesian3.fromDegrees(p[0], p[1]), new C.HeadingPitchRoll(heading, 0, 0)),
+          box: { dimensions: new C.Cartesian3(...dims), material: C.Color.fromCssColorString(color), heightReference: C.HeightReference.RELATIVE_TO_GROUND } });
+      const buildEnv = (d: number): EnvInfo => {
+        envEnts.forEach((e) => v.entities.remove(e));
+        envEnts = [];
+        const P = path!;
+        const info: EnvInfo = { puddles: 0, potholes: 0, ruts: false, ponds: 0, silos: 0, barrier: false, spray: false };
+        const r3 = rain3(d), rain = data.days[d]?.rainMm ?? 0, wetSky = rain >= 3;
+        const bAt = (i: number) => bearing(P.pts[Math.max(0, i - 2)], P.pts[Math.min(P.pts.length - 1, i + 2)]);
+        // charcos y baches sobre la calzada (cada ~60 m)
+        for (let i = P.dirtFrom; i < P.pts.length; i += 3) {
+          const w = waterAt(i, d), st = statusAt(i, d), b = bAt(i);
+          const pPuddle = w > 0 ? Math.min(0.9, 0.3 + w / 15) : r3 >= 10 ? 0.3 : r3 >= 4 ? 0.12 : 0;
+          if (rnd(i, 1) < pPuddle) {
+            const len = Math.min(7, 2.2 + rnd(i, 2) * 3 + w * 0.35), wid = Math.min(2.4, 0.7 + rnd(i, 3) * 0.9 + w * 0.06);
+            const p = off(P.pts[i], b, 0, (rnd(i, 4) - 0.5) * 2.6);
+            ground(p, len * 1.15, wid * 1.2, Math.PI / 2 - b, "#3A2F22", 0.55); // borde de barro
+            ground(p, len, wid, Math.PI / 2 - b, wetSky ? "#66737A" : "#77705C", 0.82); // agua turbia que refleja el cielo
+            info.puddles++;
+          }
+          if ((blocked(st) || st === "riesgo" || r3 >= 15) && rnd(i, 5) < 0.18) {
+            const p = off(P.pts[i], b, 3, (rnd(i, 6) - 0.5) * 3);
+            const rr = 0.5 + rnd(i, 7) * 0.6;
+            ground(p, rr * 1.25, rr, Math.PI / 2 - b, "#1E1A14", 0.9);
+            if (r3 >= 5) ground(p, rr * 0.9, rr * 0.7, Math.PI / 2 - b, "#56605F", 0.8);
+            info.potholes++;
+          }
+        }
+        // huellas de barro: dos surcos oscuros donde pisan las ruedas
+        if (r3 >= 8 || P.leg.some((li) => li >= 0 && data.legs[li].days[d]?.status !== "ok")) {
+          const center: number[] = [];
+          for (let i = P.dirtFrom; i < P.pts.length; i += 2) center.push(P.pts[i][0], P.pts[i][1]);
+          // calzada mojada: barro oscuro en todo el ancho
+          if (center.length >= 4) add({ corridor: { positions: C.Cartesian3.fromDegreesArray(center), width: 7, classificationType: cls, material: C.Color.fromCssColorString("#2E241A").withAlpha(Math.min(0.5, 0.15 + r3 / 80)) } });
+          for (const side of [-0.95, 0.95]) {
+            const line: number[] = [];
+            for (let i = P.dirtFrom; i < P.pts.length; i += 2) { const q = off(P.pts[i], bAt(i), 0, side); line.push(q[0], q[1]); }
+            if (line.length >= 4) add({ corridor: { positions: C.Cartesian3.fromDegreesArray(line), width: 0.55, classificationType: cls, material: C.Color.fromCssColorString("#1E160E").withAlpha(0.7) } });
+          }
+          info.ruts = true;
+        }
+        // agua en los lotes vecinos al camino cuando el tramo se anega o el suelo está saturado
+        const soil = data.days[d]?.soil ?? 0;
+        if (soil >= 0.42 || P.leg.some((li) => li >= 0 && data.legs[li].days[d]?.status === "anegado")) {
+          for (let i = P.dirtFrom; i < P.pts.length; i += 14) {
+            if (rnd(i, 8) > (waterAt(i, d) >= 8 ? 0.65 : 0.25)) continue;
+            const side = rnd(i, 9) < 0.5 ? -1 : 1, b = bAt(i);
+            const p = off(P.pts[i], b, 0, side * (22 + rnd(i, 10) * 40));
+            ground(p, 18 + rnd(i, 11) * 30, 9 + rnd(i, 12) * 14, Math.PI / 2 - b + (rnd(i, 13) - 0.5), "#5E7480", 0.72);
+            info.ponds++;
+          }
+          // bajos dentro del propio lote
+          const xs = data.lot.ring.map((q) => q[0]), ys = data.lot.ring.map((q) => q[1]);
+          for (let k = 0; k < 3; k++) {
+            const q: Pt = [Math.min(...xs) + rnd(k, 20) * (Math.max(...xs) - Math.min(...xs)), Math.min(...ys) + rnd(k, 21) * (Math.max(...ys) - Math.min(...ys))];
+            if (!inRing(q, data.lot.ring)) continue;
+            ground(q, 25 + rnd(k, 22) * 30, 12 + rnd(k, 23) * 16, rnd(k, 24) * Math.PI, "#5E7480", 0.7);
+            info.ponds++;
+          }
+        }
+        // corte: barrera a rayas atravesada en el camino
+        const ci = P.leg.findIndex((li) => li >= 0 && blocked(data.legs[li].days[d]?.status));
+        if (ci >= 0) {
+          const b = bAt(ci), c = P.pts[Math.max(P.dirtFrom, ci - 2)];
+          for (let k = -3; k < 3; k++) boxAt(off(c, b, 0, k + 0.5), b, 1.05, [1, 0.16, 0.28], k % 2 ? "#E0433F" : "#F4F4F0");
+          for (const sd of [-3.3, 3.3]) boxAt(off(c, b, 0, sd), b, 0.6, [0.16, 0.16, 1.2], "#F4F4F0");
+          info.barrier = true;
+        }
+        // grano que no sale: silo bolsa (200 t c/u) al borde del lote
+        const h = harvestInfo(data, d);
+        const cutBefore = data.days.slice(0, d + 1).some((x) => blocked(x.status));
+        if (h.phase === "campo" && h.inField > 0 && cutBefore) {
+          const n = Math.min(5, Math.ceil(h.inField / 200));
+          const end = P.pts[P.pts.length - 1], b = bAt(P.pts.length - 1);
+          for (let k = 0; k < n; k++) {
+            const q = off(end, b, 45, -12 + k * 4.5);
+            add({ position: C.Cartesian3.fromDegrees(q[0], q[1], 1.3),
+              orientation: C.Transforms.headingPitchRollQuaternion(C.Cartesian3.fromDegrees(q[0], q[1]), new C.HeadingPitchRoll(b + Math.PI / 2, 0, Math.PI / 2)),
+              cylinder: { length: 60, topRadius: 1.35, bottomRadius: 1.35, material: C.Color.fromCssColorString("#EDEDE6"), heightReference: C.HeightReference.RELATIVE_TO_GROUND } });
+          }
+          info.silos = n;
+        }
+        info.spray = r3 >= 5 || P.leg.some((li) => li >= 0 && (data.legs[li].days[d]?.waterCm ?? 0) > 0);
+        v.shadows = rain < 3; // con lluvia está nublado: sin sombras duras
+        v.clock.currentTime = C.JulianDate.fromIso8601(`${data.days[d]?.date ?? data.days[0].date}T18:30:00Z`); // 15:30 hora argentina
+        return info;
+      };
+      let envDay = -1;
+      const env0 = (d: number) => rain3(d) >= 5;
+
+      // salpicaduras de barro detrás de las ruedas cuando el camino está mojado
+      const dot = document.createElement("canvas");
+      dot.width = dot.height = 32;
+      const g2 = dot.getContext("2d")!;
+      const grd = g2.createRadialGradient(16, 16, 0, 16, 16, 16);
+      grd.addColorStop(0, "rgba(255,255,255,1)");
+      grd.addColorStop(1, "rgba(255,255,255,0)");
+      g2.fillStyle = grd;
+      g2.fillRect(0, 0, 32, 32);
+      const spray = path ? scene.primitives.add(new C.ParticleSystem({
+        image: dot.toDataURL(), startColor: C.Color.fromCssColorString("#8C8270").withAlpha(0.6), endColor: C.Color.fromCssColorString("#8C8270").withAlpha(0),
+        startScale: 0.6, endScale: 2.4, minimumParticleLife: 0.35, maximumParticleLife: 0.9, minimumSpeed: 2, maximumSpeed: 5.5,
+        imageSize: new C.Cartesian2(0.7, 0.7), sizeInMeters: true, emissionRate: 0, emitter: new C.ConeEmitter(C.Math.toRadians(40)), lifetime: 16, loop: true,
+        updateCallback: (pt: CesiumT.Particle, dt: number) => { const gv = C.Cartesian3.normalize(pt.position, new C.Cartesian3()); C.Cartesian3.multiplyByScalar(gv, -9.8 * dt, gv); C.Cartesian3.add(pt.velocity, gv, pt.velocity); },
+      })) as CesiumT.ParticleSystem | null : null;
 
       const sphere = C.BoundingSphere.fromPoints([...data.lot.ring, ...data.legs.flatMap((l) => l.line), data.truck].map(([x, y]) => C.Cartesian3.fromDegrees(x, y)));
       const droneView = (duration: number) => {
@@ -329,6 +472,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         drive.frame++;
         const d = cur();
         const rain = live.current.data?.days[d]?.rainMm ?? 0;
+        if (path && envDay !== d) { envDay = d; const info = buildEnv(d); setEnv(info); }
         // relámpagos con tormenta fuerte
         drive.flash *= 0.86;
         if (rain >= 25 && Math.random() < dt * 0.35) drive.flash = 0.55 + Math.random() * 0.35;
@@ -351,7 +495,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         const here = posAt(drive.s);
         const st = statusAt(here.i, d);
         const dirt = here.i >= P.dirtFrom;
-        const sim = dirt ? (st === "riesgo" ? 80 : 160) : 240; // m/s de animación (timelapse)
+        const sim = (dirt ? (st === "riesgo" ? 32 : 65) : 110) * live.current.speed; // m/s de animación (timelapse)
         if (!drive.stopped) {
           // frena suave al acercarse al tope
           const k = Math.min(1, Math.max(0.12, (limit - drive.s) / 250));
@@ -364,7 +508,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         const b = bearing(back, ahead);
         // altura del suelo (3D tiles) bajo el camión, suavizada
         if (drive.frame % 2 === 0 && scene.sampleHeightSupported) {
-          const hh = scene.sampleHeight(C.Cartographic.fromDegrees(p[0], p[1]), parts);
+          const hh = scene.sampleHeight(C.Cartographic.fromDegrees(p[0], p[1]), [...parts, ...envEnts, ...(spray ? [spray] : [])]);
           if (hh !== undefined && Math.abs(hh - drive.h) < 40) drive.h += (hh - drive.h) * 0.3;
         }
         const base = C.Cartesian3.fromDegrees(p[0], p[1], drive.h);
@@ -375,14 +519,21 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         TRUCK_PARTS.forEach(([fwd, up], k) => local(fwd, 0, up, partPos.get(k)!));
         local(8.4, -0.9, 1.3, partPos.get(TRUCK_PARTS.length)!);
         local(8.4, 0.9, 1.3, partPos.get(TRUCK_PARTS.length + 1)!);
+        if (spray) {
+          spray.modelMatrix = C.Transforms.eastNorthUpToFixedFrame(local(-6.5, 0, 0.4, new C.Cartesian3()));
+          const wet = env0(d) || waterAt(here.i, d) > 0;
+          spray.emissionRate = !drive.stopped && dirt && wet ? (st === "ok" ? 45 : 110) * Math.min(1.5, live.current.speed) : 0;
+        }
         // cámara de persecución: detrás y arriba, girando suave hacia el rumbo
         let dh = b - drive.camH;
         dh = Math.atan2(Math.sin(dh), Math.cos(dh));
         drive.camH += dh * Math.min(1, dt * 2.2);
-        const target = C.Cartesian3.fromDegrees(p[0], p[1], drive.h + 3);
         const stoppedFor = drive.stopped ? (now - drive.stoppedAt) / 1000 : 0;
-        const range = 46 + Math.min(40, stoppedFor * 12); // al frenar, la cámara se abre para mostrar el agua
-        const pitch = -0.2 - Math.min(0.25, stoppedFor * 0.08);
+        // al frenar, la cámara avanza la mirada hacia el tramo cortado (charcos, agua, barrera)
+        const look = posAt(Math.min(P.total, drive.s + Math.min(22, stoppedFor * 10))).p;
+        const target = C.Cartesian3.fromDegrees(look[0], look[1], drive.h + 3);
+        const range = 46 + Math.min(14, stoppedFor * 5);
+        const pitch = -0.22 - Math.min(0.12, stoppedFor * 0.05);
         v.camera.lookAt(target, new C.HeadingPitchRange(drive.camH, pitch, range));
 
         if (now - drive.lastTele > 200) {
@@ -408,7 +559,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         flash: () => drive.flash,
         mistDensity: () => {
           const r = Math.min(1, (live.current.data?.days[cur()]?.rainMm ?? 0) / 40);
-          return pov() ? r * 0.7 : r * 0.3;
+          return pov() ? r * 0.42 : r * 0.25;
         },
       } }));
     })();
@@ -435,7 +586,14 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
               <span className="truncate text-[13px] font-bold">{phaseText(tele)}</span>
               <span className="shrink-0 font-mono text-[11px] text-white/60">{n1(tele.km)}/{n1(tele.totalKm)} km</span>
             </div>
-            <button onClick={() => { live.current.restart++; }} aria-label="Repetir recorrido" className="hud ml-auto shrink-0 rounded-full px-3 py-2 text-[12px] font-bold">↺</button>
+            <div className="hud ml-auto flex shrink-0 items-center gap-0.5 rounded-full p-1 text-[12px] font-bold">
+              {[0.5, 1, 2].map((x) => (
+                <button key={x} onClick={() => setSpeed(x)} aria-label={`Velocidad ${x}x`} className={`rounded-full px-2.5 py-1 ${speed === x ? "bg-[#3CCB4E] text-[#0A0D0A]" : "text-white/75"}`}>{x === 0.5 ? "½" : x}×</button>
+              ))}
+              <button onClick={() => { live.current.restart++; }} aria-label="Repetir recorrido" className="rounded-full px-2.5 py-1 text-white/85 hover:bg-white/10">↺</button>
+              {onExpand && <button onClick={onExpand} aria-label="Agrandar" title="Agrandar" className="rounded-full px-2.5 py-1 text-white/85 hover:bg-white/10">⤢</button>}
+              {onClose && <button onClick={onClose} aria-label="Cerrar" title="Cerrar" className="rounded-full px-2.5 py-1 text-white/85 hover:bg-white/10">✕</button>}
+            </div>
           </div>
         )}
         {d && (
@@ -445,6 +603,7 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
             <span className="text-white/70">{Math.round(d.rainMm)} mm{d.windKmh != null ? ` · viento ${Math.round(d.windKmh)} km/h` : ""}{maxWater ? ` · ${maxWater.toFixed(0)} cm de agua` : ""}</span>
           </div>
         )}
+        {env && <EnvLegend env={env} />}
         {!data && <div className="absolute inset-0 grid place-items-center text-[13px] text-white/60">Cargando el camino real…</div>}
         {data && !povOk && route && <div className="absolute inset-0 grid place-items-center text-[13px] text-white/60">Sin trayecto para este lote</div>}
       </div>
@@ -547,6 +706,24 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
         </>
       )}
       {!data && <div className="absolute inset-0 grid place-items-center text-white/60">Cargando datos reales del lote…</div>}
+    </div>
+  );
+}
+
+/** qué elementos del entorno se ven ese día (charcos, baches, etc.), derivados de la lámina de agua y la lluvia */
+function EnvLegend({ env }: { env: EnvInfo }) {
+  const items = [
+    env.puddles > 0 && ["#7D8A8E", `${env.puddles} charcos`],
+    env.potholes > 0 && ["#2A231A", `${env.potholes} baches con agua`],
+    env.ruts && ["#5A4330", "huellas de barro"],
+    env.ponds > 0 && ["#5E7480", "agua en los lotes"],
+    env.silos > 0 && ["#EDEDE6", `${env.silos} silo bolsa`],
+    env.barrier && ["#E0433F", "corte de camino"],
+  ].filter(Boolean) as [string, string][];
+  if (!items.length) return null;
+  return (
+    <div className="hud absolute bottom-3 right-3 flex max-w-[60%] flex-wrap justify-end gap-x-3 gap-y-1 rounded-2xl px-3 py-1.5 text-[11px]">
+      {items.map(([c, t]) => <span key={t} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: c }} />{t}</span>)}
     </div>
   );
 }

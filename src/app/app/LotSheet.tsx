@@ -26,6 +26,8 @@ export default function LotSheet() {
   const { fleet, selectedLot, setSelectedLot, scenario, dates, day, setDay, pickups, accessStatus, accessCutDay } = useSurco();
   const [res, setRes] = useState<{ key: string; data: Producer | null } | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [bigLot, setBigLot] = useState<string | null>(null); // recorrido 3D en grande
+  const big = !!selectedLot && bigLot === selectedLot;
 
   const fClient = fleet?.clients.find((c) => c.lots.some((l) => l.id === selectedLot));
   const fLot = fClient?.lots.find((l) => l.id === selectedLot);
@@ -47,10 +49,10 @@ export default function LotSheet() {
   useEffect(() => {
     if (!selectedLot) return;
     closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelectedLot(null);
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { if (big) setBigLot(null); else setSelectedLot(null); } };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedLot, setSelectedLot]);
+  }, [selectedLot, setSelectedLot, big]);
 
   // prioridad = orden del lote en la agenda (un retiro programado por lote)
   const { priority, next } = useMemo(() => {
@@ -133,7 +135,11 @@ export default function LotSheet() {
 
         {/* recorrido del camión ese día, con esas condiciones (POV 3D sobre Google 3D Tiles) */}
         <section aria-label={`Recorrido del camión el ${dates[day] ? low(dates[day]) : ""}`} className="overflow-hidden rounded-card border border-white/14">
-          <div className="h-[300px]"><Sim3D token={client.token} lot={lot.id} day={day} compact /></div>
+          <div className="h-[300px]">
+            {big
+              ? <div className="grid h-full place-items-center text-[13px] text-on-dark/60">Recorrido abierto en grande</div>
+              : <Sim3D token={client.token} lot={lot.id} day={day} compact onExpand={() => setBigLot(lot.id)} />}
+          </div>
         </section>
 
         {/* acciones */}
@@ -150,6 +156,30 @@ export default function LotSheet() {
           </Link>
         </footer>
       </div>
+
+      {/* recorrido 3D en grande: mismo lote y día, con la tira de días para cambiar de condición */}
+      {big && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/80 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && setBigLot(null)}>
+          <div role="dialog" aria-modal="true" aria-label={`Recorrido del camión a ${client.farm} · ${lot.name}`}
+            className="glass-dark flex h-[min(900px,94vh)] w-[min(1480px,96vw)] flex-col overflow-hidden rounded-sheet">
+            <div className="relative min-h-0 flex-1">
+              <Sim3D token={client.token} lot={lot.id} day={day} compact onClose={() => setBigLot(null)} />
+            </div>
+            <div className="flex items-center gap-4 border-t border-white/10 px-5 py-3">
+              <div className="min-w-0 shrink-0">
+                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-grass-500">Recorrido del camión</p>
+                <p className="truncate text-[15px] font-bold">{client.farm} · {lot.name}</p>
+              </div>
+              <div className="flex flex-1 gap-1 overflow-x-auto" aria-label="Elegí el día">
+                {dates.map((d, i) => {
+                  const f = data?.forecast.find((x) => x.date === d);
+                  return <DayCell key={d} date={d} rainMm={f ? (scenario === "nino" ? f.rainNinoMm : f.rainMm) : 0} status={accessStatus(lot.id, i)} selected={i === day} onSelect={() => setDay(i)} />;
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
