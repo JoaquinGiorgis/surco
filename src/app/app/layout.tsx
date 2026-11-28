@@ -1,0 +1,73 @@
+"use client";
+import { Box, CalendarDays, Map as MapIcon, Route, Sparkles, Users } from "lucide-react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ElNinoChip, Logo, NavItem } from "@/components/ui";
+import { SurcoProvider, useSurco } from "./SurcoProvider";
+
+const AppMap = dynamic(() => import("./AppMap"), { ssr: false });
+
+const NAV = [
+  { href: "/app", label: "Panel del día", icon: MapIcon },
+  { href: "/app/agenda", label: "Agenda de retiros", icon: CalendarDays },
+  { href: "/app/rutas", label: "Rutas", icon: Route },
+  { href: "/app/clientes", label: "Clientes y lotes", icon: Users },
+  { href: "/3d", label: "Simulación 3D", icon: Box },
+  { href: "/app/plan", label: "Plan IA", icon: Sparkles },
+];
+
+/** Shell de la app (Figma 01 · Panel del día): mapa satelital persistente + sidebar + barra superior. */
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <SurcoProvider>
+      <Shell>{children}</Shell>
+    </SurcoProvider>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  const { fleet, summary } = useSurco();
+  // el plan IA muestra cuántas acciones urgentes hay
+  return (
+    <div className="fixed inset-0 overflow-hidden bg-ink-900 text-on-dark">
+      <AppMap />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(6,9,7,.55),rgba(6,9,7,0)_35%,rgba(6,9,7,0)_65%,rgba(6,9,7,.5))]" />
+
+      <aside className="glass-dark absolute bottom-4 left-4 top-4 z-20 flex w-[232px] flex-col gap-1 rounded-panel px-3 pb-4 pt-5">
+        <Link href="/" className="mb-5 px-2.5" aria-label="Surco, ir a la landing"><Logo /></Link>
+        {NAV.map((n) => (
+          <NavItem key={n.href} href={n.href} icon={n.icon} label={n.label} active={n.href === "/app" ? path === "/app" : path.startsWith(n.href)} />
+        ))}
+        <div className="flex-1" />
+        <div className="rounded-card bg-white/6 px-3.5 py-3">
+          <p className="text-[15px] font-bold tracking-title">{fleet?.carrier.name ?? "Transportes Pampa"}</p>
+          <p className="text-[13px] text-on-dark/68">{fleet ? `${fleet.trucks.length} camiones · ${fleet.clients.length} clientes` : "cargando…"}</p>
+        </div>
+      </aside>
+
+      <TopBar oni={summary?.oni ?? null} />
+
+      <main className="pointer-events-none absolute inset-0 z-10">{children}</main>
+    </div>
+  );
+}
+
+function TopBar({ oni }: { oni: number | null }) {
+  const { scenario, setScenario, summary } = useSurco();
+  return (
+    <div className="absolute left-[264px] right-[412px] top-5 z-20 flex flex-wrap items-center gap-2.5">
+      <ElNinoChip oni={oni} />
+      <div className="glass-clear flex rounded-full p-1" role="radiogroup" aria-label="Escenario de lluvia">
+        {([["nino", "Réplica El Niño · abr 2024"], ["base", "Pronóstico real"]] as const).map(([s, l]) => (
+          <button key={s} role="radio" aria-checked={scenario === s} onClick={() => setScenario(s)}
+            className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold transition ${scenario === s ? (s === "nino" ? "bg-nino text-ink-900" : "bg-grass-500 text-ink-900") : "text-on-dark/80 hover:text-on-dark"}`}>
+            {l}
+          </button>
+        ))}
+      </div>
+      {summary && <span className="hidden text-[12px] text-on-dark/60 xl:inline">Actualizado {new Date(summary.at).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>}
+    </div>
+  );
+}
