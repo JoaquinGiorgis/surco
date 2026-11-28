@@ -129,7 +129,7 @@ export default function LotMap({
 
   // .maplibregl-map pone position:relative (CSS sin capa, le gana a Tailwind): el absoluto va en un wrapper
   return (
-    <div className="absolute inset-0" aria-label="Foto satelital de tu lote" role="img">
+    <div className="absolute inset-0" aria-label="Mapa satelital de tu lote" role="region">
       <div ref={el} className="h-full w-full" />
     </div>
   );

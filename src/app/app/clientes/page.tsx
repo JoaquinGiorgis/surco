@@ -41,7 +41,7 @@ export default function ClientesPage() {
         <label className="flex h-11 items-center gap-2 rounded-full border border-white/16 bg-white/6 px-4 focus-within:border-grass-500/70">
           <Search size={16} className="text-on-dark/68" aria-hidden />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar campo, productor o cultivo"
-            className="h-full min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-on-dark/46" aria-label="Buscar clientes" />
+            className="h-full min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-on-dark/68" aria-label="Buscar clientes" />
         </label>
 
         <ul className="-mx-1 flex flex-1 flex-col gap-1.5 overflow-y-auto px-1">

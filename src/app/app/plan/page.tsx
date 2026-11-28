@@ -90,7 +90,7 @@ export default function PlanPage() {
             className={`flex-1 ${planLoading ? "[&>svg]:animate-spin" : ""}`}>
             {planLoading ? "Regenerando…" : "Regenerar con IA"}
           </Button>
-          <span className="text-[12px] text-on-dark/46">tarda ~45 s</span>
+          <span className="text-[12px] text-on-dark/68">tarda ~45 s</span>
         </footer>
       )}
     </aside>
