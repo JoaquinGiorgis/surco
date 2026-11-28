@@ -158,7 +158,7 @@ export default function NewClientModal({ onClose }: { onClose: () => void }) {
     }
   }
 
-  const field = "h-11 w-full rounded-chip border border-white/14 bg-white/6 px-3.5 text-[14px] text-on-dark outline-none placeholder:text-on-dark/68 focus:border-grass-500/70";
+  const field = "h-11 w-full rounded-chip border border-white/14 bg-white/6 px-3.5 text-[14px] text-on-dark outline-none placeholder:text-on-dark/46 focus:border-grass-500/70";
   const lbl = "mb-1.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.08em] text-on-dark/80";
   const auto = <span className="inline-flex items-center gap-1 rounded-full bg-grass-500/16 px-2 py-0.5 font-mono text-[10px] normal-case tracking-normal text-grass-500"><Sparkles size={10} aria-hidden />auto</span>;
 
@@ -168,9 +168,7 @@ export default function NewClientModal({ onClose }: { onClose: () => void }) {
         className="glass-dark grid h-[min(680px,100%)] w-full max-w-[1040px] grid-cols-1 overflow-hidden rounded-sheet bg-ink-900/70 md:grid-cols-[1fr_400px]">
         {/* mapa */}
         <div className="relative min-h-[280px]">
-          <div className="absolute inset-0">
-            <div ref={el} className="h-full w-full" />
-          </div>
+          <div className="absolute inset-0"><div ref={el} className="h-full w-full" /></div>
           <div className="glass-clear absolute left-4 top-4 flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] font-bold">
             {mode === "dibujo"
               ? <><Pencil size={13} className="text-grass-500" aria-hidden />{closed ? "Lote cerrado" : "Click en cada esquina · doble click para cerrar"}</>
