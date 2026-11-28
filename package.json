@@ -8,10 +8,13 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "node scripts/copy-cesium.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:refresh": "node --env-file=.env.local --import tsx scripts/refresh.ts",
+    "db:seed": "python3 db/build_seed.py && psql \"$DATABASE_URL_UNPOOLED\" -f db/seed.sql -f db/places_osm.sql"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@turf/turf": "^7.4.0",
     "cesium": "^1.147.0",
     "framer-motion": "^14.14.0",
@@ -32,6 +35,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   },
   "packageManager": "pnpm@10.34.6"

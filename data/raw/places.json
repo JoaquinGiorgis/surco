@@ -1,0 +1,2050 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-07-15T15:22:01Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 198399477,
+  "lat": -33.1023459,
+  "lon": -61.3259258,
+  "tags": {
+    "name": "Los Molinos",
+    "place": "village",
+    "population": "1920",
+    "source_ref": "http://earth-info.nga.mil/gns/html/cntyfile/ar.zip",
+    "wikidata": "Q9024070",
+    "wikipedia": "es:Los Molinos (Santa Fe)"
+  }
+},
+{
+  "type": "node",
+  "id": 198412856,
+  "lat": -33.1724748,
+  "lon": -60.8968966,
+  "tags": {
+    "name": "Pueblo Muñoz",
+    "place": "village",
+    "population": "980",
+    "source_ref": "http://earth-info.nga.mil/gns/html/cntyfile/ar.zip",
+    "wikidata": "Q6090927",
+    "wikipedia": "es:Pueblo Muñoz"
+  }
+},
+{
+  "type": "node",
+  "id": 198414625,
+  "lat": -33.0176021,
+  "lon": -61.0430978,
+  "tags": {
+    "name": "Pujato",
+    "place": "village",
+    "population": "3700",
+    "population:date": "2010",
+    "source:population": "Wikipedia",
+    "source_ref": "http://earth-info.nga.mil/gns/html/cntyfile/ar.zip",
+    "wikidata": "Q1974020",
+    "wikipedia": "es:Pujato"
+  }
+},
+{
+  "type": "node",
+  "id": 198417641,
+  "lat": -32.9000832,
+  "lon": -60.9066116,
+  "tags": {
+    "name": "Roldán",
+    "name:ar": "رولدان",
+    "name:es": "Roldán",
+    "name:ja": "ロルダン",
+    "name:ru": "Рольдан",
+    "old_name": "Bernstadt",
+    "place": "town",
+    "population": "30493",
+    "population:date": "2022",
+    "postal_code": "S2134",
+    "source:population": "Censo Nacional Argentino 2022; INDEC, Redatam, Cruce múltiple por localidad, tipo de vivienda agrupado, edad en grandes grupos",
+    "source_ref": "http://earth-info.nga.mil/gns/html/cntyfile/ar.zip",
+    "source_ref:population": "https://censo.gob.ar/index.php/datos_definitivos/",
+    "wikidata": "Q7360617",
+    "wikipedia": "es:Roldán (Santa Fe)"
+  }
+},
+{
+  "type": "node",
+  "id": 198420919,
+  "lat": -32.8788862,
+  "lon": -61.0230257,
+  "tags": {
+    "alt_name": "San Gerónimo Sud",
+    "name": "San Jerónimo Sud",
+    "place": "village",
+    "population": "2780",
+    "population:date": "2010",
+    "source:population": "Wikipedia",
+    "wikidata": "Q2201662",
+    "wikipedia": "es:San Jerónimo Sud"
+  }
+},
+{
+  "type": "node",
+  "id": 198437352,
+  "lat": -33.0185383,
+  "lon": -60.8788584,
+  "tags": {
+    "name": "Zavalla",
+    "place": "village",
+    "population": "5166",
+    "population:date": "2010",
+    "source:population": "https://es.wikipedia.org/wiki/Departamento_Rosario",
+    "source_ref": "http://earth-info.nga.mil/gns/html/cntyfile/ar.zip",
+    "wikidata": "Q8067205",
+    "wikipedia": "es:Zavalla"
+  }
+},
+{
+  "type": "node",
+  "id": 198439426,
+  "lat": -33.2637518,
+  "lon": -60.9669500,
+  "tags": {
+    "name": "Arminda",
+    "place": "village",
+    "population": "315",
+    "population:date": "2010",
+    "source:population": "https://es.wikipedia.org/wiki/Departamento_Rosario",
+    "source_ref": "http://earth-info.nga.mil/gns/html/cntyfile/ar.zip",
+    "wikidata": "Q11679950",
+    "wikipedia": "es:Arminda"
+  }
+},
+{
+  "type": "node",
+  "id": 198442098,
+  "lat": -32.8573395,
+  "lon": -61.1518843,
+  "tags": {
+    "contact:website": "http://carcarania.gov.ar/",
+    "name": "Carcarañá",
+    "place": "town",
+    "population": "17269",
+    "population:date": "2022",
+    "postal_code": "S2138",
+    "source:population": "INDEC, Redatam, Cruce múltiple por localidad, tipo de vivienda agrupado, edad en grandes grupos",
+    "wikidata": "Q3658334",
+    "wikipedia": "es:Carcarañá (ciudad)"
+  }
+},
+{
+  "type": "node",
+  "id": 198442720,
+  "lat": -33.0443368,
+  "lon": -61.1641779,
+  "tags": {
+    "name": "Casilda",
+    "place": "town",
+    "population": "38415",
+    "population:date": "2022",
+    "postal_code": "2170",
+    "source:population": "INDEC, Redatam, Cruce múltiple por localidad, tipo de vivienda agrupado, edad en grandes grupos",
+    "source_ref": "http://earth-info.nga.mil/gns/html/cntyfile/ar.zip",
+    "wikidata": "Q2097797",
+    "wikipedia": "es:Casilda"
+  }
+},
+{
+  "type": "node",
+  "id": 198443195,
+  "lat": -33.2456886,
+  "lon": -61.3588841,
+  "tags": {
+    "name": "Chabás",
+    "place": "village",
+    "population": "6871",
+    "source_ref": "http://earth-info.nga.mil/gns/html/cntyfile/ar.zip",
+    "wikidata": "Q2191024",
+    "wikipedia": "es:Chabás"
+  }
+},
+{
+  "type": "node",
+  "id": 198446212,
+  "lat": -33.1059019,
+  "lon": -60.9667135,
+  "tags": {
+    "name": "Coronel Arnold",
+    "place": "village",
+    "population": "935",
+    "population:date": "2010",
+    "source:population": "Wikipedia",
+    "source_ref": "http://earth-info.nga.mil/gns/html/cntyfile/ar.zip",
+    "wikidata": "Q10750076",
+    "wikipedia": "es:Coronel Arnold"
+  }
+},
+{
+  "type": "node",
+  "id": 198450833,
+  "lat": -33.1729451,
+  "lon": -61.0773558,
+  "tags": {
+    "name": "Fuentes",
+    "place": "village",
+    "population": "3521",
+    "population:date": "2010",
+    "source:population": "Wikipedia",
+    "source_ref": "http://earth-info.nga.mil/gns/html/cntyfile/ar.zip",
+    "wikidata": "Q5507201",
+    "wikipedia": "es:Fuentes (Santa Fe)"
+  }
+},
+{
+  "type": "node",
+  "id": 4347986989,
+  "lat": -33.0149680,
+  "lon": -60.8836636,
+  "tags": {
+    "name": "Manzana 9",
+    "place": "city_block"
+  }
+},
+{
+  "type": "node",
+  "id": 5711334176,
+  "lat": -33.1460495,
+  "lon": -61.2772071,
+  "tags": {
+    "name": "Sanford",
+    "place": "village",
+    "population": "1865",
+    "wikidata": "Q3340476",
+    "wikipedia": "es:Sanford"
+  }
+},
+{
+  "type": "node",
+  "id": 6090013499,
+  "lat": -33.0654819,
+  "lon": -61.1883491,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6090013500,
+  "lat": -33.0656980,
+  "lon": -61.1887271,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6090013501,
+  "lat": -33.0657880,
+  "lon": -61.1888844,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6090013502,
+  "lat": -33.0658769,
+  "lon": -61.1890400,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6090013503,
+  "lat": -33.0659742,
+  "lon": -61.1892101,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6090013504,
+  "lat": -33.0656172,
+  "lon": -61.1882550,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6090013505,
+  "lat": -33.0657168,
+  "lon": -61.1884341,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6090013506,
+  "lat": -33.0658195,
+  "lon": -61.1886188,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6090013507,
+  "lat": -33.0659274,
+  "lon": -61.1888128,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978572987,
+  "lat": -33.1025576,
+  "lon": -61.3287799,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978572988,
+  "lat": -33.1025261,
+  "lon": -61.3286592,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978572989,
+  "lat": -33.1025014,
+  "lon": -61.3285278,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978572990,
+  "lat": -33.1024632,
+  "lon": -61.3284044,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978572991,
+  "lat": -33.1025621,
+  "lon": -61.3283883,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978572992,
+  "lat": -33.1025958,
+  "lon": -61.3285010,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978572993,
+  "lat": -33.1026340,
+  "lon": -61.3286190,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978572994,
+  "lat": -33.1026677,
+  "lon": -61.3287263,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978573153,
+  "lat": -33.1721767,
+  "lon": -61.0774210,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978573154,
+  "lat": -33.1722193,
+  "lon": -61.0775029,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978573155,
+  "lat": -33.1722507,
+  "lon": -61.0773526,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978573156,
+  "lat": -33.1723046,
+  "lon": -61.0774345,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978573157,
+  "lat": -33.1723361,
+  "lon": -61.0772869,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 6978573158,
+  "lat": -33.1723888,
+  "lon": -61.0773754,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 7126159915,
+  "lat": -33.1458376,
+  "lon": -61.2809111,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 7126159916,
+  "lat": -33.1458660,
+  "lon": -61.2808526,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 7126159917,
+  "lat": -33.1458944,
+  "lon": -61.2809573,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 7126159918,
+  "lat": -33.1459202,
+  "lon": -61.2809003,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 7126159919,
+  "lat": -33.1459434,
+  "lon": -61.2809850,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 7126159920,
+  "lat": -33.1459627,
+  "lon": -61.2809419,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302184438,
+  "lat": -33.2005659,
+  "lon": -61.3169997,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302184439,
+  "lat": -33.2005435,
+  "lon": -61.3169407,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302184440,
+  "lat": -33.2006220,
+  "lon": -61.3168977,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302184441,
+  "lat": -33.2006512,
+  "lon": -61.3169487,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302189291,
+  "lat": -33.1965600,
+  "lon": -61.3276680,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302189292,
+  "lat": -33.1965916,
+  "lon": -61.3277179,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244369,
+  "lat": -33.2210154,
+  "lon": -61.3108793,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244370,
+  "lat": -33.2210623,
+  "lon": -61.3108406,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244371,
+  "lat": -33.2211030,
+  "lon": -61.3108044,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244372,
+  "lat": -33.2211499,
+  "lon": -61.3107695,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244373,
+  "lat": -33.2211980,
+  "lon": -61.3107358,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244374,
+  "lat": -33.2212387,
+  "lon": -61.3106909,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244375,
+  "lat": -33.2211176,
+  "lon": -61.3105861,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244376,
+  "lat": -33.2210852,
+  "lon": -61.3105199,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244377,
+  "lat": -33.2210393,
+  "lon": -61.3105561,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244378,
+  "lat": -33.2210633,
+  "lon": -61.3106160,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244379,
+  "lat": -33.2210132,
+  "lon": -61.3106634,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244380,
+  "lat": -33.2209788,
+  "lon": -61.3105998,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244381,
+  "lat": -33.2209286,
+  "lon": -61.3106422,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244382,
+  "lat": -33.2209589,
+  "lon": -61.3107058,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244383,
+  "lat": -33.2208785,
+  "lon": -61.3107321,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244384,
+  "lat": -33.2208629,
+  "lon": -61.3106098,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 11302244385,
+  "lat": -33.2208472,
+  "lon": -61.3106534,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 12147997209,
+  "lat": -32.8957838,
+  "lon": -60.9136789,
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 12498779997,
+  "lat": -33.0624001,
+  "lon": -61.1649871,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 12498779998,
+  "lat": -33.0625597,
+  "lon": -61.1648557,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 12498779999,
+  "lat": -33.0627396,
+  "lon": -61.1651400,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "node",
+  "id": 12498780000,
+  "lat": -33.0625485,
+  "lon": -61.1652741,
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 238347300,
+  "center": {
+    "lat": -32.8901422,
+    "lon": -60.9857992
+  },
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 238347306,
+  "center": {
+    "lat": -32.8891883,
+    "lon": -60.9908169
+  },
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 238347312,
+  "center": {
+    "lat": -32.8899530,
+    "lon": -60.9870143
+  },
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 238347313,
+  "center": {
+    "lat": -32.8895349,
+    "lon": -60.9897860
+  },
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 238349278,
+  "center": {
+    "lat": -32.8885559,
+    "lon": -60.9888998
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 238353825,
+  "center": {
+    "lat": -32.8902358,
+    "lon": -60.9852830
+  },
+  "tags": {
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 274363935,
+  "center": {
+    "lat": -33.0157275,
+    "lon": -61.0324735
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 274363936,
+  "center": {
+    "lat": -33.0158050,
+    "lon": -61.0500313
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 274363937,
+  "center": {
+    "lat": -33.0172087,
+    "lon": -61.0571132
+  },
+  "tags": {
+    "landuse": "industrial",
+    "name": "Agricultores Federados Argentinos",
+    "short_name": "AFA"
+  }
+},
+{
+  "type": "way",
+  "id": 274363938,
+  "center": {
+    "lat": -33.0130461,
+    "lon": -61.0339267
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 274363993,
+  "center": {
+    "lat": -33.0194783,
+    "lon": -60.9359185
+  },
+  "tags": {
+    "barrier": "fence",
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 286832649,
+  "center": {
+    "lat": -33.1017576,
+    "lon": -60.9663652
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 286832650,
+  "center": {
+    "lat": -33.1113047,
+    "lon": -60.9838581
+  },
+  "tags": {
+    "industrial": "agriculture",
+    "landuse": "industrial",
+    "name": "Alfagro SA"
+  }
+},
+{
+  "type": "way",
+  "id": 286833522,
+  "center": {
+    "lat": -33.1687010,
+    "lon": -61.0829281
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 289418822,
+  "center": {
+    "lat": -32.8985614,
+    "lon": -60.9116327
+  },
+  "tags": {
+    "fixme": "https://elroldanense.com/adios-a-un-sitio-emblematico-de-roldan-desmantelan-los-silos-de-pellegrini-y-fray-luis-beltran-110318",
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 292455881,
+  "center": {
+    "lat": -32.9056396,
+    "lon": -60.9138177
+  },
+  "tags": {
+    "barrier": "fence",
+    "landuse": "industrial",
+    "name": "Molinos Benvenuto S.A."
+  }
+},
+{
+  "type": "way",
+  "id": 302976339,
+  "center": {
+    "lat": -32.9298127,
+    "lon": -60.9002694
+  },
+  "tags": {
+    "addr:street": "Camino de la Unidad",
+    "landuse": "industrial",
+    "name": "Corralón Peirano",
+    "opening_hours": "Mo-Fr 08:00-17:00; Sa 08:00-12:00",
+    "shop": "trade",
+    "trade": "building_supplies"
+  }
+},
+{
+  "type": "way",
+  "id": 304560424,
+  "center": {
+    "lat": -32.9052396,
+    "lon": -60.9201923
+  },
+  "tags": {
+    "barrier": "fence",
+    "landuse": "industrial",
+    "name": "Isilar"
+  }
+},
+{
+  "type": "way",
+  "id": 318321980,
+  "center": {
+    "lat": -32.9036787,
+    "lon": -60.9157906
+  },
+  "tags": {
+    "barrier": "fence",
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 336750092,
+  "center": {
+    "lat": -32.9045969,
+    "lon": -60.9183309
+  },
+  "tags": {
+    "barrier": "fence",
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 336757144,
+  "center": {
+    "lat": -32.8851237,
+    "lon": -60.9937769
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 346122755,
+  "center": {
+    "lat": -32.9069596,
+    "lon": -60.9037936
+  },
+  "tags": {
+    "addr:city": "Roldán",
+    "addr:housenumber": "315",
+    "addr:postcode": "S2134",
+    "addr:street": "Catamarca",
+    "contact:phone": "+54 341 496-1806",
+    "craft": "sawmill",
+    "description": "Fabricación de muebles y partes de muebles, principalmente de maderas",
+    "landuse": "industrial",
+    "name": "Maderas Echeverría",
+    "shop": "trade",
+    "trade": "wood"
+  }
+},
+{
+  "type": "way",
+  "id": 346952908,
+  "center": {
+    "lat": -33.1046103,
+    "lon": -61.3192113
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 346952909,
+  "center": {
+    "lat": -33.1428579,
+    "lon": -61.2746704
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 370614760,
+  "center": {
+    "lat": -33.0474083,
+    "lon": -61.1434373
+  },
+  "tags": {
+    "addr:city": "Casilda",
+    "addr:country": "AR",
+    "addr:housenumber": "km 744",
+    "addr:postcode": "S2170",
+    "addr:state": "Santa Fe",
+    "addr:street": "Bulevar Cristóbal Colón",
+    "contact:website": "www.rafalim.com",
+    "landuse": "industrial",
+    "name": "Frigorifico Rafaela Alimentos SA"
+  }
+},
+{
+  "type": "way",
+  "id": 376124012,
+  "center": {
+    "lat": -32.9077535,
+    "lon": -60.9100308
+  },
+  "tags": {
+    "barrier": "fence",
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 417074736,
+  "center": {
+    "lat": -32.9894697,
+    "lon": -60.9162347
+  },
+  "tags": {
+    "fixme": "check!",
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 417074744,
+  "center": {
+    "lat": -32.9058562,
+    "lon": -60.9036978
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 419991508,
+  "center": {
+    "lat": -33.0621448,
+    "lon": -61.2043933
+  },
+  "tags": {
+    "landuse": "industrial",
+    "name": "Parque Industrial Casilda"
+  }
+},
+{
+  "type": "way",
+  "id": 532545552,
+  "center": {
+    "lat": -32.9044739,
+    "lon": -60.9188495
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 532545553,
+  "center": {
+    "lat": -32.9044899,
+    "lon": -60.9186586
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 532545554,
+  "center": {
+    "lat": -32.9044902,
+    "lon": -60.9185091
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 532545555,
+  "center": {
+    "lat": -32.9044238,
+    "lon": -60.9189494
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 532545556,
+  "center": {
+    "lat": -32.9043945,
+    "lon": -60.9190962
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 532545557,
+  "center": {
+    "lat": -32.9043686,
+    "lon": -60.9192424
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 644914356,
+  "center": {
+    "lat": -33.0483245,
+    "lon": -61.1458423
+  },
+  "tags": {
+    "addr:city": "Casilda",
+    "addr:country": "AR",
+    "addr:housenumber": "900",
+    "addr:postcode": "S2170",
+    "addr:province": "Santa Fe",
+    "addr:street": "Bulevar Cristóbal Colón",
+    "description": "Hormigonera",
+    "landuse": "industrial",
+    "name": "Construmix S.A.",
+    "phone": "+54 346 4567141",
+    "shop": "trade",
+    "trade": "building_supplies"
+  }
+},
+{
+  "type": "way",
+  "id": 648741058,
+  "center": {
+    "lat": -33.0662899,
+    "lon": -61.1886792
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 745523468,
+  "center": {
+    "lat": -33.1720990,
+    "lon": -61.0775302
+  },
+  "tags": {
+    "building": "yes",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 762650021,
+  "center": {
+    "lat": -33.1451059,
+    "lon": -61.2799434
+  },
+  "tags": {
+    "building": "yes",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 762650024,
+  "center": {
+    "lat": -33.1459622,
+    "lon": -61.2807072
+  },
+  "tags": {
+    "building": "yes",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 776473700,
+  "center": {
+    "lat": -33.0213844,
+    "lon": -61.0482383
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1009307886,
+  "center": {
+    "lat": -32.8903830,
+    "lon": -61.0267675
+  },
+  "tags": {
+    "landuse": "industrial",
+    "pipeline": "substation",
+    "substance": "gas"
+  }
+},
+{
+  "type": "way",
+  "id": 1009307888,
+  "center": {
+    "lat": -33.0222789,
+    "lon": -61.3428955
+  },
+  "tags": {
+    "barrier": "fence",
+    "landuse": "industrial",
+    "pipeline": "substation",
+    "substance": "gas",
+    "utility": "gas"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728020,
+  "center": {
+    "lat": -33.0278736,
+    "lon": -61.1090454
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728026,
+  "center": {
+    "lat": -33.0488533,
+    "lon": -61.1468543
+  },
+  "tags": {
+    "landuse": "industrial",
+    "name": "Agricultores Federados Argentinos S.C.L.",
+    "office": "company",
+    "short_name": "A.F.A."
+  }
+},
+{
+  "type": "way",
+  "id": 1011728031,
+  "center": {
+    "lat": -33.0491088,
+    "lon": -61.1469146
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728032,
+  "center": {
+    "lat": -33.0490283,
+    "lon": -61.1467641
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728033,
+  "center": {
+    "lat": -33.0489204,
+    "lon": -61.1465685
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728034,
+  "center": {
+    "lat": -33.0490496,
+    "lon": -61.1464714
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728035,
+  "center": {
+    "lat": -33.0489702,
+    "lon": -61.1463212
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728036,
+  "center": {
+    "lat": -33.0488404,
+    "lon": -61.1464182
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728037,
+  "center": {
+    "lat": -33.0491548,
+    "lon": -61.1466701
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728038,
+  "center": {
+    "lat": -33.0492407,
+    "lon": -61.1468196
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728039,
+  "center": {
+    "lat": -33.0493446,
+    "lon": -61.1470198
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728040,
+  "center": {
+    "lat": -33.0492201,
+    "lon": -61.1471184
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1011728045,
+  "center": {
+    "lat": -33.0587816,
+    "lon": -61.1685772
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1026073436,
+  "center": {
+    "lat": -33.1411619,
+    "lon": -61.2848210
+  },
+  "tags": {
+    "barrier": "fence",
+    "landuse": "industrial",
+    "utility": "gas"
+  }
+},
+{
+  "type": "way",
+  "id": 1058406164,
+  "center": {
+    "lat": -32.8957590,
+    "lon": -60.9141042
+  },
+  "tags": {
+    "access": "private",
+    "barrier": "fence",
+    "depot": "cars;hgv",
+    "depot:type": "service",
+    "industrial": "depot",
+    "landuse": "industrial",
+    "name": "Obrador Municipal Roldán",
+    "opening_hours": "Mo-Fr 07:30-12:30; Sa,Su off",
+    "operator": "Municipalidad de Roldán",
+    "operator:type": "government"
+  }
+},
+{
+  "type": "way",
+  "id": 1215470455,
+  "center": {
+    "lat": -32.9041717,
+    "lon": -60.9208194
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1215470460,
+  "center": {
+    "lat": -32.9059389,
+    "lon": -60.9189954
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1215470467,
+  "center": {
+    "lat": -32.9183357,
+    "lon": -60.9087350
+  },
+  "tags": {
+    "landuse": "industrial",
+    "utility": "gas"
+  }
+},
+{
+  "type": "way",
+  "id": 1219638381,
+  "center": {
+    "lat": -32.9452831,
+    "lon": -60.9053799
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1220650352,
+  "center": {
+    "lat": -32.9613774,
+    "lon": -60.9095214
+  },
+  "tags": {
+    "agrarian": "agricultural_machinery",
+    "contact:website": "https://pncremolques.com.ar/",
+    "description": "Concesionaria de remolques y maquinaria agrícola.",
+    "landuse": "industrial",
+    "name": "PNC Remolques SRL",
+    "shop": "truck"
+  }
+},
+{
+  "type": "way",
+  "id": 1312456289,
+  "center": {
+    "lat": -32.9026800,
+    "lon": -60.9209962
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1312456334,
+  "center": {
+    "lat": -32.8959361,
+    "lon": -60.9136278
+  },
+  "tags": {
+    "building": "yes",
+    "building:levels": "1",
+    "content": "water",
+    "description": "Almacén de agua para camiones de riego",
+    "man_made": "storage_tank",
+    "operator": "Municipalidad de Roldán"
+  }
+},
+{
+  "type": "way",
+  "id": 1312462939,
+  "center": {
+    "lat": -32.9022965,
+    "lon": -60.9154076
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1314035470,
+  "center": {
+    "lat": -32.9060718,
+    "lon": -60.9010354
+  },
+  "tags": {
+    "addr:housenumber": "152",
+    "addr:street": "Catamarca",
+    "alt_name": "Remolques Indecar",
+    "barrier": "fence",
+    "contact:facebook": "indecar",
+    "contact:phone": "+54 341 496-1600;+54 341 613-9313",
+    "contact:phone:AR": "0800 444-8267",
+    "contact:website": "https://remolquesindecar.com.ar/",
+    "landuse": "industrial",
+    "man_made": "works",
+    "name": "Indecar",
+    "opening_hours": "Mo-Fr 07:00-17:00; Sa 07:00-12:00",
+    "operator": "Tan Como S.A."
+  }
+},
+{
+  "type": "way",
+  "id": 1321423441,
+  "center": {
+    "lat": -33.0173700,
+    "lon": -60.9094489
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1339698450,
+  "center": {
+    "lat": -33.0640140,
+    "lon": -61.1928219
+  },
+  "tags": {
+    "barrier": "fence",
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1339698453,
+  "center": {
+    "lat": -33.0627753,
+    "lon": -61.1909599
+  },
+  "tags": {
+    "industrial": "scrap_yard",
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1339698456,
+  "center": {
+    "lat": -33.0614928,
+    "lon": -61.1917043
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1344872910,
+  "center": {
+    "lat": -32.9073540,
+    "lon": -60.9024153
+  },
+  "tags": {
+    "addr:city": "Roldán",
+    "addr:housenumber": "656",
+    "addr:postcode": "S2134",
+    "addr:street": "Santa Rosa",
+    "alt_name": "Industria Metalúrgica FABACC",
+    "landuse": "industrial",
+    "name": "FABACC Autopartes"
+  }
+},
+{
+  "type": "way",
+  "id": 1347305519,
+  "center": {
+    "lat": -33.2337701,
+    "lon": -61.3487025
+  },
+  "tags": {
+    "industrial": "agriculture",
+    "landuse": "industrial",
+    "name": "Ricedal Alimentos SRL"
+  }
+},
+{
+  "type": "way",
+  "id": 1347305520,
+  "center": {
+    "lat": -33.2358098,
+    "lon": -61.3502904
+  },
+  "tags": {
+    "industrial": "factory",
+    "landuse": "industrial",
+    "name": "Inox SRL"
+  }
+},
+{
+  "type": "way",
+  "id": 1347305521,
+  "center": {
+    "lat": -33.2390846,
+    "lon": -61.3486918
+  },
+  "tags": {
+    "industrial": "brickyard",
+    "landuse": "industrial",
+    "name": "R.F. Construcciones SRL"
+  }
+},
+{
+  "type": "way",
+  "id": 1347305522,
+  "center": {
+    "lat": -33.2389418,
+    "lon": -61.3458948
+  },
+  "tags": {
+    "industrial": "agriculture",
+    "landuse": "industrial",
+    "name": "Ecochabás"
+  }
+},
+{
+  "type": "way",
+  "id": 1350973932,
+  "center": {
+    "lat": -33.0174799,
+    "lon": -61.0516942
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1350981829,
+  "center": {
+    "lat": -33.0645844,
+    "lon": -61.1802867
+  },
+  "tags": {
+    "landuse": "industrial",
+    "name": "Básculas Casilda"
+  }
+},
+{
+  "type": "way",
+  "id": 1350981830,
+  "center": {
+    "lat": -33.0628497,
+    "lon": -61.1655191
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1350981831,
+  "center": {
+    "lat": -33.0609497,
+    "lon": -61.1669955
+  },
+  "tags": {
+    "agrarian": "agricultural_machinery;tools",
+    "contact:website": "https://www.gherardi.com.ar/",
+    "description": "Maquinas agrícolas y herramientas manuales",
+    "industrial": "machine_shop",
+    "landuse": "industrial",
+    "name": "Gherardi",
+    "shop": "agrarian"
+  }
+},
+{
+  "type": "way",
+  "id": 1350998409,
+  "center": {
+    "lat": -33.0189793,
+    "lon": -60.9102895
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1350998410,
+  "center": {
+    "lat": -33.0189547,
+    "lon": -60.9115187
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1351249784,
+  "center": {
+    "lat": -33.2012572,
+    "lon": -61.3226509
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1351249801,
+  "center": {
+    "lat": -33.1494931,
+    "lon": -61.2819634
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1351249807,
+  "center": {
+    "lat": -33.1474266,
+    "lon": -61.2831916
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1351249809,
+  "center": {
+    "lat": -33.1453712,
+    "lon": -61.2802590
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1351680133,
+  "center": {
+    "lat": -33.2370857,
+    "lon": -61.3499316
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1351680162,
+  "center": {
+    "lat": -33.2378261,
+    "lon": -61.3514127
+  },
+  "tags": {
+    "landuse": "industrial",
+    "name": "Molinos Chabás"
+  }
+},
+{
+  "type": "way",
+  "id": 1410465115,
+  "center": {
+    "lat": -32.8947444,
+    "lon": -60.9039079
+  },
+  "tags": {
+    "landuse": "industrial"
+  }
+},
+{
+  "type": "way",
+  "id": 1410465181,
+  "center": {
+    "lat": -32.9042549,
+    "lon": -60.9108284
+  },
+  "tags": {
+    "check_date": "2025-06-28",
+    "landuse": "industrial",
+    "name": "Corralón Salta",
+    "shop": "trade",
+    "trade": "building_supplies"
+  }
+},
+{
+  "type": "way",
+  "id": 1444395000,
+  "center": {
+    "lat": -32.8985461,
+    "lon": -60.9116808
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1444395001,
+  "center": {
+    "lat": -32.8985668,
+    "lon": -60.9115563
+  },
+  "tags": {
+    "building": "silo",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1517772135,
+  "center": {
+    "lat": -33.0976651,
+    "lon": -61.3173081
+  },
+  "tags": {
+    "building": "yes",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1517772136,
+  "center": {
+    "lat": -33.0981537,
+    "lon": -61.3170935
+  },
+  "tags": {
+    "building": "yes",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1517772137,
+  "center": {
+    "lat": -33.0983811,
+    "lon": -61.3170235
+  },
+  "tags": {
+    "building": "yes",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1517772139,
+  "center": {
+    "lat": -33.0981412,
+    "lon": -61.3158392
+  },
+  "tags": {
+    "building": "yes",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1517772140,
+  "center": {
+    "lat": -33.0982157,
+    "lon": -61.3157920
+  },
+  "tags": {
+    "building": "yes",
+    "man_made": "silo"
+  }
+},
+{
+  "type": "way",
+  "id": 1517772161,
+  "center": {
+    "lat": -33.0209802,
+    "lon": -61.3431717
+  },
+  "tags": {
+    "barrier": "fence",
+    "landuse": "industrial",
+    "pipeline": "substation",
+    "substance": "gas",
+    "utility": "gas"
+  }
+},
+{
+  "type": "relation",
+  "id": 3672360,
+  "center": {
+    "lat": -33.0575213,
+    "lon": -61.1643888
+  },
+  "tags": {
+    "is_in:city": "Casilda",
+    "landuse": "industrial",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 3905409,
+  "center": {
+    "lat": -32.9065226,
+    "lon": -60.9025229
+  },
+  "tags": {
+    "landuse": "industrial",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 4761529,
+  "center": {
+    "lat": -32.8907556,
+    "lon": -60.9845021
+  },
+  "tags": {
+    "landuse": "industrial",
+    "name": "Aceitera Martinez",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 4761530,
+  "center": {
+    "lat": -32.8881231,
+    "lon": -60.9891312
+  },
+  "tags": {
+    "landuse": "industrial",
+    "name": "Bunge Argentina",
+    "source": "http://www.bungeargentina.com/site/es/instalaciones/complejo-industrial-san-jeronimo-sud",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 4761531,
+  "center": {
+    "lat": -32.8884891,
+    "lon": -60.9869106
+  },
+  "tags": {
+    "landuse": "industrial",
+    "name": "Complejo Industrial SJS",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}
