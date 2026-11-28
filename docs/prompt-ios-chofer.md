@@ -1,6 +1,6 @@
 # Surco iOS · v1.3.0 (build 8): modo chofer
 
-Sumá a la app **Surco Productor** un **modo chofer**: el chofer de un camión ve a dónde tiene que ir, sus próximos pasos con acciones, la ruta en el mapa y los reportes de la comunidad sobre los caminos, y puede cargar reportes nuevos con foto. Aplicalo sobre la v1.2.1 (build 7, prompt v4); si ese no está aplicado, aplicalo primero. No toques el modo productor salvo lo que dice el punto 1.
+Sumá a la app **Surco Productor** un **modo chofer**: el chofer de un camión ve a dónde tiene que ir, sus próximos pasos con acciones, la ruta en el mapa y los reportes de la comunidad sobre los caminos, y puede cargar reportes nuevos con foto. Aplicalo sobre la v1.2.1 (build 7, prompt v4); si ese no está aplicado, aplicalo primero. No toques el modo productor salvo lo que dicen los puntos 1 y 1.1.
 
 Base de la API: `Config.apiBaseURL` (`https://surco-silk.vercel.app`). Todo es JSON sin autenticación (demo).
 
