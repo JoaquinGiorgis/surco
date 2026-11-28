@@ -136,6 +136,19 @@ if __name__ == "__main__":
     elif mode == "derived":
         ref = data_uri(os.path.join(OUT, "bg-1-seco.jpg"))
         run({k: (v, "16:9", "jpeg", [ref]) for k, v in DERIVED.items()}, "derived")
+    elif mode == "notruck":
+        # fondos sin camión (el camión es un sprite que se mueve con el clima) + sprite del camión
+        jobs = {}
+        for b in ["bg-1-seco", "bg-2-nublado", "bg-3-tormenta", "bg-4-anegado", "bg-5-amanecer"]:
+            jobs[b + "-vacio"] = ("Remove the red grain truck and its trailer and its dust cloud completely from this image. Fill the dirt road "
+                                  "where the truck was with the same road surface, puddles or water as the surrounding road. Keep absolutely "
+                                  "everything else identical: same camera, framing, fields, sky, light and weather. " + NO_TEXT,
+                                  "16:9", "jpeg", [data_uri(os.path.join(OUT, b + ".jpg"))])
+        jobs["sprite-camion"] = ("Isolate exactly this red grain truck with its tipper trailer as seen from the same high oblique drone angle, "
+                                 "driving away diagonally toward the upper right, same proportions, same colors, photorealistic. Place it alone "
+                                 "on a perfectly flat solid pure magenta #FF00FF background, no road, no ground, no shadow on the background, no dust. "
+                                 + NO_TEXT, "16:9", "png", [data_uri(os.path.join(OUT, "bg-1-seco.jpg"))])
+        run(jobs, "notruck")
     elif mode == "one":  # regenerar uno: python3 scripts/fal_assets.py one obj-silo
         name = sys.argv[2]
         if name in OBJECTS:
