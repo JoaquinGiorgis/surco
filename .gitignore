@@ -43,3 +43,4 @@ public/cesium
 
 !.env.example
 public/maplibre-gl-worker.mjs
+public/landing/raw/
