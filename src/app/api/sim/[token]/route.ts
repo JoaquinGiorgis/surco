@@ -30,7 +30,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   const scenario = (req.nextUrl.searchParams.get("scenario") ?? "nino") as Scenario;
   const c = await getClientByToken(token);
   if (!c) return Response.json({ error: "token inválido" }, { status: 404 });
-  const [lot] = await getLots(c.id as string);
+  const lots = await getLots(c.id as string);
+  const want = req.nextUrl.searchParams.get("lot");
+  const lot = lots.find((l) => l.id === want) ?? lots[0];
+  if (!lot) return Response.json({ error: "el cliente no tiene lotes" }, { status: 404 });
   const [access, pickups, run] = await Promise.all([getLotAccess(lot), getPickups(c.id as string), lastRun()]);
 
   const legs = (await sql.query(

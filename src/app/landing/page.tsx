@@ -12,8 +12,6 @@ import "./landing.css";
 
 type Status = "ok" | "riesgo" | "cortado" | "anegado";
 type Day = { date: string; status: Status; rainMm: number };
-const COLOR: Record<Status, string> = { ok: "#3CCB4E", riesgo: "#E89B00", cortado: "#E0433F", anegado: "#4F8FC0" };
-const LABEL: Record<Status, string> = { ok: "transitable", riesgo: "en riesgo", cortado: "cortado", anegado: "bajo agua" };
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const fmtDay = (iso: string) => { const d = new Date(iso + "T12:00:00-03:00"); return { dow: DIAS[d.getDay()], dd: String(d.getDate()).padStart(2, "0") }; };
 const blocked = (s: Status) => s === "cortado" || s === "anegado";
@@ -68,8 +66,6 @@ export default function Landing() {
 
   // día "actual" del scroll (continuo) y clima derivado
   const dayF = p * (days.length - 0.001);
-  const day = Math.floor(dayF);
-  const today = days[day];
   const cut = days.findIndex((d) => blocked(d.status));
   const reopen = days.findIndex((d, k) => k > cut && !blocked(d.status));
   // día (continuo) → fracción del video. Nubes antes del corte, tormenta el primer día fuerte,
@@ -159,27 +155,12 @@ export default function Landing() {
           <nav className="links"><a href="#problema">Problemas</a><a href="#como">Cómo funciona</a></nav>
           <Link href="/app" className="btn btn-primary btn-sm">Entrar a la app <ArrowRight size={15} /></Link>
         </div>
-        <div className="daystrip">
-          <p className="day-now">
-            <span className="chip" style={{ background: COLOR[today?.status ?? "ok"] }} />
-            <b>{today ? `${fmtDay(today.date).dow} ${fmtDay(today.date).dd}` : ""}</b>
-            <span>{today ? `${today.rainMm.toFixed(0)} mm · camino ${LABEL[today.status]}` : ""}</span>
-          </p>
-          <ol className="daybar" aria-label="Estado del camino día por día si se repite la tormenta de abril 2024">
-            {days.map((d, i) => (
-              <li key={d.date} className={i === day ? "on" : ""} title={`${fmtDay(d.date).dow} ${fmtDay(d.date).dd}: ${d.rainMm.toFixed(0)} mm, ${LABEL[d.status]}`}>
-                <span className="dd">{fmtDay(d.date).dd}</span><span className="bar" style={{ background: COLOR[d.status] }} />
-              </li>
-            ))}
-          </ol>
-        </div>
       </header>
 
       <main>
         {/* 1 · portada */}
         <section className="hero">
           <div className="hero-copy">
-            <p className="pill rise"><span className="pulse" />Caminos rurales · zona núcleo</p>
             <h1 className="rise">El Niño corta caminos. <span className="green">Surco te dice cuáles y cuándo.</span></h1>
             <p className="lead rise">Te avisa con hasta 16 días qué caminos de tierra se van a cortar por la lluvia, y arma los retiros para que los camiones salgan antes.</p>
             <div className="ctas rise">

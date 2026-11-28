@@ -1,10 +1,13 @@
 "use client";
-import { Box, CalendarPlus, Link2, Route, Sparkles, X } from "lucide-react";
+import { Box, CalendarPlus, Link2, Route, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DayCell, StatusPill, shortDay } from "@/components/ui";
 import type { LngLat, RoadStatus } from "@/lib/logistics";
 import { useSurco } from "./SurcoProvider";
+
+const Sim3D = dynamic(() => import("@/components/Sim3D"), { ssr: false });
 
 type Leg = { id: number; name: string; surface: string; km: number; status: RoadStatus; cutFrom: string | null; reopens: string | null };
 type Producer = {
@@ -128,21 +131,17 @@ export default function LotSheet() {
           </div>
         )}
 
-        {/* recomendación */}
-        <div className="flex gap-3 rounded-card border border-grass-500/45 bg-grass-500/12 px-4 py-3">
-          <Sparkles size={18} className="mt-0.5 shrink-0 text-grass-500" aria-hidden />
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-grass-500">Recomendación</p>
-            <p className="mt-1 text-[14px] leading-snug">{data?.aiSummary ?? "Calculando…"}</p>
-          </div>
-        </div>
+        {/* recorrido del camión ese día, con esas condiciones (POV 3D sobre Google 3D Tiles) */}
+        <section aria-label={`Recorrido del camión el ${dates[day] ? low(dates[day]) : ""}`} className="overflow-hidden rounded-card border border-white/14">
+          <div className="h-[300px]"><Sim3D token={client.token} lot={lot.id} day={day} compact /></div>
+        </section>
 
         {/* acciones */}
         <footer className="flex flex-wrap items-center gap-2 pt-1">
           <a href={wa} target="_blank" rel="noreferrer" className="glass-clear inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-bold hover:bg-white/10">
             <Link2 size={17} aria-hidden />Enviar link al productor
           </a>
-          <Link href="/3d" className="glass-clear inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-bold hover:bg-white/10">
+          <Link href={`/3d?token=${client.token}&lot=${lot.id}`} className="glass-clear inline-flex h-11 items-center gap-2 rounded-full px-4 text-[14px] font-bold hover:bg-white/10">
             <Box size={17} aria-hidden />Ver en 3D
           </Link>
           <Link href="/app/agenda" onClick={() => setSelectedLot(null)}

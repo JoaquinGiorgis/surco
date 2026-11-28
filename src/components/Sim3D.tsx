@@ -144,21 +144,26 @@ const TRUCK_PARTS: [number, number, number, number, number, string][] = [
   [-5.2, 0.55, 3.6, 2.6, 1.1, "#111"], // ruedas traseras
 ];
 
-export default function Sim3D({ token = "demo" }: { token?: string }) {
+/**
+ * `compact`: solo el POV del camión, sin paneles, para embeber (ficha del lote). El día lo controla el padre.
+ */
+export default function Sim3D({ token = "demo", lot, day: dayProp, compact = false }: { token?: string; lot?: string; day?: number; compact?: boolean }) {
   const el = useRef<HTMLDivElement>(null);
-  const [scenario, setScenario] = useState<"nino" | "base">("nino");
-  const [mode, setMode] = useState<Mode>("pov");
+  const scenario = "nino" as const; // escenario del panel (lluvia El Niño sobre el horizonte de 16 días)
+  const [modeState, setMode] = useState<Mode>("pov");
+  const mode: Mode = compact ? "pov" : modeState;
   const [data, setData] = useState<SimData | null>(null);
   const [route, setRoute] = useState<RouteData | null>(null);
   const [captions, setCaptions] = useState<Caption[]>([]);
-  const [day, setDay] = useState(0);
+  const [dayState, setDay] = useState(0);
+  const day = Math.min(dayProp ?? dayState, Math.max(0, (data?.days.length ?? 1) - 1));
   const [playing, setPlaying] = useState(false);
   const [tele, setTele] = useState<Tele | null>(null);
   const live = useRef({ day: 0, data: null as SimData | null, mode: "pov" as Mode, restart: 0 });
 
   useEffect(() => {
-    fetch(`/api/sim/${token}?scenario=${scenario}`).then((r) => r.json()).then(setData);
-  }, [token, scenario]);
+    fetch(`/api/sim/${token}?scenario=${scenario}${lot ? `&lot=${lot}` : ""}`).then((r) => r.json()).then(setData);
+  }, [token, scenario, lot]);
   const lotId = data?.lot.id;
   useEffect(() => {
     if (!lotId) return;
@@ -416,6 +421,35 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
   const pickup = data?.pickups.find((p) => p.date === d?.date && p.status === "programado");
   const harvest = useMemo(() => (data && d ? harvestInfo(data, day) : null), [data, d, day]);
 
+  if (compact)
+    return (
+      <div className="relative h-full w-full overflow-hidden bg-[#0b0f0c] text-[#F4F7F2]">
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
+        <link rel="stylesheet" href="/cesium/Widgets/widgets.css" />
+        <div ref={el} className="absolute inset-0" />
+        {tele && d && (
+          <div className="absolute inset-x-3 top-3 flex items-center gap-3">
+            <div className={`hud flex min-w-0 items-center gap-3 rounded-full px-4 py-2 ${tele.phase === "detenido" ? "ring-2 ring-[#E0433F]" : ""}`}>
+              <span className="font-mono text-[17px] font-bold tabular-nums">{tele.speedKmh}<span className="ml-1 text-[10px] text-white/55">km/h</span></span>
+              <span className="h-5 w-px bg-white/15" />
+              <span className="truncate text-[13px] font-bold">{phaseText(tele)}</span>
+              <span className="shrink-0 font-mono text-[11px] text-white/60">{n1(tele.km)}/{n1(tele.totalKm)} km</span>
+            </div>
+            <button onClick={() => { live.current.restart++; }} aria-label="Repetir recorrido" className="hud ml-auto shrink-0 rounded-full px-3 py-2 text-[12px] font-bold">↺</button>
+          </div>
+        )}
+        {d && (
+          <div className="hud absolute bottom-3 left-3 flex items-center gap-2 rounded-full px-3 py-1.5 text-[12px]">
+            <span className="h-2 w-2 rounded-full" style={{ background: COLOR[d.status] }} />
+            <b>{fmtDay(d.date)}</b>
+            <span className="text-white/70">{Math.round(d.rainMm)} mm{d.windKmh != null ? ` · viento ${Math.round(d.windKmh)} km/h` : ""}{maxWater ? ` · ${maxWater.toFixed(0)} cm de agua` : ""}</span>
+          </div>
+        )}
+        {!data && <div className="absolute inset-0 grid place-items-center text-[13px] text-white/60">Cargando el camino real…</div>}
+        {data && !povOk && route && <div className="absolute inset-0 grid place-items-center text-[13px] text-white/60">Sin trayecto para este lote</div>}
+      </div>
+    );
+
   return (
     <div className="relative h-screen w-full overflow-hidden bg-[#0b0f0c] text-[#F4F7F2]">
       {/* eslint-disable-next-line @next/next/no-css-tags */}
@@ -446,14 +480,6 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
                 </button>
               ))}
             </div>
-            <div className="hud flex gap-1 rounded-full p-1">
-              {(["nino", "base"] as const).map((s) => (
-                <button key={s} onClick={() => { setScenario(s); setDay(0); }}
-                  className={`rounded-full px-4 py-2 text-sm font-bold ${scenario === s ? (s === "nino" ? "bg-[#FF6B1A] text-[#0A0D0A]" : "bg-[#3CCB4E] text-[#0A0D0A]") : "text-white/75"}`}>
-                  {s === "nino" ? "Réplica El Niño · abr 2024" : "Pronóstico real"}
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* clima del día */}
@@ -464,7 +490,7 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
             {d.windKmh != null && <Stat label="Viento" value={`${Math.round(d.windKmh)} km/h`} sub={d.gustKmh ? `ráfagas ${Math.round(d.gustKmh)} km/h` : undefined} />}
             {d.humidity != null && <Stat label="Humedad" value={`${Math.round(d.humidity)} %`} color={d.humidity >= 85 ? "#E89B00" : undefined} />}
             {d.soil != null && <Stat label="Suelo (0–7 cm)" value={d.soil >= 0.42 ? "Saturado" : d.soil >= 0.32 ? "Húmedo" : "Firme"} sub={`${Math.round(d.soil * 100)} % de agua`} color={d.soil >= 0.42 ? "#6FB7FF" : undefined} />}
-            <p className="pt-1 text-[11px] text-white/45">{data.scenario.label} · {data.scenario.source}</p>
+            <p className="pt-1 text-[11px] text-white/45">Clima: {scenario === "nino" ? "ERA5" : "Open-Meteo"} · caminos: OpenStreetMap</p>
           </div>
 
           {/* camino + cosecha */}
@@ -494,12 +520,7 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
               <div className={`hud flex items-center gap-4 rounded-full px-5 py-2.5 ${tele.phase === "detenido" ? "ring-2 ring-[#E0433F]" : ""}`}>
                 <span className="font-mono text-[22px] font-bold tabular-nums">{tele.speedKmh}<span className="ml-1 text-[11px] text-white/55">km/h</span></span>
                 <span className="h-6 w-px bg-white/15" />
-                <span className="text-[14px] font-bold">
-                  {tele.phase === "asfalto" && "Por asfalto hacia el empalme"}
-                  {tele.phase === "tierra" && (tele.status === "riesgo" ? "Camino de tierra con barro · despacio" : "Camino de tierra · transitable")}
-                  {tele.phase === "detenido" && `Frena: tramo ${tele.cutWaterCm >= 10 ? "bajo agua" : "cortado"} adelante`}
-                  {tele.phase === "llegó" && "Llegó al lote · carga"}
-                </span>
+                <span className="text-[14px] font-bold">{phaseText(tele)}</span>
                 <span className="font-mono text-[12px] text-white/60">{n1(tele.km)} / {n1(tele.totalKm)} km{tele.toCutKm != null && tele.phase !== "detenido" ? ` · corte a ${n1(tele.toCutKm)} km` : ""}</span>
                 <button onClick={() => { live.current.restart++; }} className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-bold hover:bg-white/20">↺ Repetir</button>
               </div>
@@ -528,6 +549,13 @@ export default function Sim3D({ token = "demo" }: { token?: string }) {
       {!data && <div className="absolute inset-0 grid place-items-center text-white/60">Cargando datos reales del lote…</div>}
     </div>
   );
+}
+
+function phaseText(t: Tele) {
+  if (t.phase === "asfalto") return "Por asfalto hacia el empalme";
+  if (t.phase === "tierra") return t.status === "riesgo" ? "Camino de tierra con barro · despacio" : "Camino de tierra · transitable";
+  if (t.phase === "detenido") return `Frena: tramo ${t.cutWaterCm >= 10 ? "bajo agua" : "cortado"} adelante`;
+  return "Llegó al lote · carga";
 }
 
 /** cosecha al día `i`: retiros programados acumulados, grano que queda en el campo y riesgo de calidad por lluvia */

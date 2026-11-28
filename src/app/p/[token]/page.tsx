@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import ProducerFlow from "./ProducerFlow";
 
 export const metadata: Metadata = {
-  title: "Surco · Tu retiro",
+  title: { absolute: "Surco · Tu retiro" },
   description: "Marcá tu lote y confirmá tu retiro antes de las lluvias.",
 };
 
