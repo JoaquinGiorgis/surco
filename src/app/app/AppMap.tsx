@@ -1,6 +1,7 @@
 "use client";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Reports } from "./Reports";
 import { RoadCallout } from "./RoadCallout";
@@ -18,6 +19,8 @@ const STATUS_COLOR = ["match", ["get", "s"], "ok", "#3CCB4E", "riesgo", "#E89B00
  */
 export default function AppMap() {
   const { roads, day, fleet, pickups, selectedLot, setSelectedLot, accessCutDay } = useSurco();
+  // en /app/rutas el mapa de rutas tapa a este: los reportes (y el botón) los maneja ese mapa
+  const onRoutes = usePathname().startsWith("/app/rutas");
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
@@ -103,7 +106,7 @@ export default function AppMap() {
     <>
       {/* MapLibre le pone `.maplibregl-map { position: relative }` al contenedor: el absoluto va en un wrapper */}
       <div className="absolute inset-0"><div ref={el} className="h-full w-full" /></div>
-      {mapObj && <Reports map={mapObj} />}
+      {mapObj && !onRoutes && <Reports map={mapObj} />}
       {picked && pickedRoad && mapObj && (
         <RoadCallout map={mapObj} road={pickedRoad} lngLat={picked.lngLat} day={day} accessOf={accessOf} onClose={() => setPicked(null)} />
       )}

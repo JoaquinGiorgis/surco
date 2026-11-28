@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { StatusPill, shortDay } from "@/components/ui";
 import type { LngLat, Pickup } from "@/lib/logistics";
+import { Reports } from "../Reports";
 import Route3DModal from "../Route3DModal";
 import { type RoadFeature, useSurco } from "../SurcoProvider";
 
@@ -320,6 +321,7 @@ function RouteMap({ roads, day, route, selectedId }: { roads: RoadFeature[]; day
   const markers = useRef<Marker[]>([]);
   const lib = useRef<typeof import("maplibre-gl") | null>(null);
   const [ready, setReady] = useState(false);
+  const [mapObj, setMapObj] = useState<MlMap | null>(null);
 
   useEffect(() => {
     let m: MlMap | null = null;
@@ -348,10 +350,11 @@ function RouteMap({ roads, day, route, selectedId }: { roads: RoadFeature[]; day
         mm.addLayer({ id: "rec-glow", type: "line", source: "rec", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#3CCB4E", "line-width": 14, "line-opacity": 0.35, "line-blur": 6 } });
         mm.addLayer({ id: "rec", type: "line", source: "rec", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#7CF08A", "line-width": 4 } });
         setReady(true);
+        setMapObj(mm);
       });
       map.current = m;
     });
-    return () => { dead = true; setReady(false); markers.current.forEach((k) => k.remove()); m?.remove(); map.current = null; };
+    return () => { dead = true; setReady(false); setMapObj(null); markers.current.forEach((k) => k.remove()); m?.remove(); map.current = null; };
   }, []);
 
   useEffect(() => {
@@ -407,5 +410,11 @@ function RouteMap({ roads, day, route, selectedId }: { roads: RoadFeature[]; day
     });
   }, [route, ready, selectedId]);
 
-  return <div className="pointer-events-auto absolute inset-0 z-0"><div ref={el} className="h-full w-full" /></div>;
+  return (
+    <>
+      <div className="pointer-events-auto absolute inset-0 z-0"><div ref={el} className="h-full w-full" /></div>
+      {/* reportes de la comunidad sobre este mapa: pines, tramo pintado, ficha con votos y botón para reportar */}
+      {mapObj && <Reports map={mapObj} />}
+    </>
+  );
 }

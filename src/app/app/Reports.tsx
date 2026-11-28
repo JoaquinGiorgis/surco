@@ -46,7 +46,7 @@ export function Reports({ map }: { map: MapLibreMap }) {
   // capas: tramo reportado (debajo) y pin (arriba)
   useEffect(() => {
     map.addSource("reported-roads", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-    map.addLayer({ id: "reported-roads", type: "line", source: "reported-roads", layout: { "line-cap": "round" }, paint: { "line-color": COLOR as never, "line-width": 7, "line-opacity": 0.9, "line-dasharray": [1.2, 1.2] } }, "lots-fill");
+    map.addLayer({ id: "reported-roads", type: "line", source: "reported-roads", layout: { "line-cap": "round" }, paint: { "line-color": COLOR as never, "line-width": 7, "line-opacity": 0.9, "line-dasharray": [1.2, 1.2] } }, map.getLayer("lots-fill") ? "lots-fill" : undefined);
     map.addSource("reports", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
     map.addLayer({ id: "reports-halo", type: "circle", source: "reports", paint: { "circle-radius": 18, "circle-color": COLOR as never, "circle-opacity": 0.25 } });
     map.addLayer({ id: "reports", type: "circle", source: "reports", paint: { "circle-radius": 10, "circle-color": COLOR as never, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } });
