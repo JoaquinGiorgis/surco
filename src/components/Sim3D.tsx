@@ -165,10 +165,10 @@ export default function Sim3D({ token = "demo", lot, day: dayProp, compact = fal
   const day = Math.min(dayProp ?? dayState, Math.max(0, (data?.days.length ?? 1) - 1));
   const [playing, setPlaying] = useState(false);
   const [tele, setTele] = useState<Tele | null>(null);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState(0.5); // por defecto a media velocidad
   const [env, setEnv] = useState<EnvInfo | null>(null);
   const [load, setLoad] = useState<{ step: "terreno" | "alturas"; pct: number } | null>({ step: "terreno", pct: 0 });
-  const live = useRef({ day: 0, data: null as SimData | null, mode: "pov" as Mode, restart: 0, speed: 1 });
+  const live = useRef({ day: 0, data: null as SimData | null, mode: "pov" as Mode, restart: 0, speed: 0.5 });
   const snapProfile = useRef<Profile | null>(null);
 
   useEffect(() => {

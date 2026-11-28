@@ -2,7 +2,8 @@
 import { CalendarPlus, Link2, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { DayCell, StatusPill, shortDay } from "@/components/ui";
 import type { LngLat, RoadStatus } from "@/lib/logistics";
 import { useSurco } from "./SurcoProvider";
@@ -28,6 +29,14 @@ export default function LotSheet() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [bigLot, setBigLot] = useState<string | null>(null); // recorrido 3D en grande
   const big = !!selectedLot && bigLot === selectedLot;
+  // Un solo visor 3D que se mueve entre el recuadro chico y el modal grande: al agrandar no recarga nada.
+  const [host] = useState(() => (typeof document === "undefined" ? null : Object.assign(document.createElement("div"), { style: "position:relative;width:100%;height:100%" })));
+  const smallSlot = useRef<HTMLDivElement>(null);
+  const bigSlot = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const target = big ? bigSlot.current : smallSlot.current;
+    if (host && target && host.parentElement !== target) target.appendChild(host);
+  });
 
   const fClient = fleet?.clients.find((c) => c.lots.some((l) => l.id === selectedLot));
   const fLot = fClient?.lots.find((l) => l.id === selectedLot);
@@ -116,11 +125,14 @@ export default function LotSheet() {
 
         {/* recorrido del camión ese día, con esas condiciones (POV 3D sobre Google 3D Tiles) */}
         <section aria-label={`Recorrido del camión el ${dates[day] ? low(dates[day]) : ""}`} className="overflow-hidden rounded-card border border-white/14">
-          <div className="h-[300px]">
-            {big
-              ? <div className="grid h-full place-items-center text-[13px] text-on-dark/60">Recorrido abierto en grande</div>
-              : <Sim3D token={client.token} lot={lot.id} day={day} compact onExpand={() => setBigLot(lot.id)} />}
+          <div ref={smallSlot} className="relative h-[300px]">
+            {big && <div className="absolute inset-0 grid place-items-center text-[13px] text-on-dark/60">Recorrido abierto en grande</div>}
           </div>
+          {host && createPortal(
+            <Sim3D token={client.token} lot={lot.id} day={day} compact
+              onExpand={big ? undefined : () => setBigLot(lot.id)} onClose={big ? () => setBigLot(null) : undefined} />,
+            host,
+          )}
         </section>
 
         {/* acciones */}
@@ -140,9 +152,7 @@ export default function LotSheet() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/80 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && setBigLot(null)}>
           <div role="dialog" aria-modal="true" aria-label={`Recorrido del camión a ${client.farm} · ${lot.name}`}
             className="glass-dark flex h-[min(900px,94vh)] w-[min(1480px,96vw)] flex-col overflow-hidden rounded-sheet">
-            <div className="relative min-h-0 flex-1">
-              <Sim3D token={client.token} lot={lot.id} day={day} compact onClose={() => setBigLot(null)} />
-            </div>
+            <div ref={bigSlot} className="relative min-h-0 flex-1" />
             <div className="flex items-center gap-4 border-t border-white/10 px-5 py-3">
               <div className="min-w-0 shrink-0">
                 <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-grass-500">Recorrido del camión</p>
