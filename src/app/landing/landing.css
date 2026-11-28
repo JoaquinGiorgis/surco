@@ -15,16 +15,12 @@
 .landing a { color: inherit; text-decoration: none; }
 .landing .green { color: var(--grass); }
 
-/* ---------- fondo continuo + camión + clima ---------- */
+/* ---------- fondo continuo: video del camino recorrido con el scroll ---------- */
 .backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
-.backdrop > img:not(.truck) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: opacity; }
-.truck { position: absolute; translate: -50% -62%; rotate: -11deg; z-index: 2; pointer-events: none; will-change: left, top, width;
-  transition: left 260ms linear, top 260ms linear, width 260ms linear, filter 600ms; filter: drop-shadow(0 10px 12px rgba(0,0,0,.35)); }
-.truck.moving { animation: rumble 0.35s steps(2) infinite; }
-@keyframes rumble { 50% { transform: translateY(0.6px); } }
-.weather-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
-.weather-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; mix-blend-mode: screen;
-  background: radial-gradient(120% 80% at 65% 5%, rgba(225, 232, 255, 1), rgba(160, 175, 220, 0.5) 45%, rgba(80, 90, 120, 0) 80%); }
+.backdrop > img, .backdrop > .road { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.backdrop > img { will-change: opacity; }
+.backdrop > .road { background: #0b0f0c url(/landing/road-poster.webp) center / cover no-repeat; pointer-events: none; }
+@media (max-width: 900px) { .backdrop > .road { object-position: 38% 50%; } }
 .veil { position: absolute; inset: 0; z-index: 5;
   background: linear-gradient(180deg, rgba(6,9,7,.5) 0%, rgba(6,9,7,.08) 32%, rgba(6,9,7,.18) 62%, rgba(6,9,7,.72) 100%),
               linear-gradient(90deg, rgba(6,9,7,.55) 0%, rgba(6,9,7,0) 55%); }
@@ -137,14 +133,6 @@ h3 { font-size: 21px; line-height: 1.15; letter-spacing: -0.02em; }
 .float-obj { position: absolute; pointer-events: none; filter: drop-shadow(0 24px 30px rgba(0,0,0,.45)); animation: bob 6s ease-in-out infinite; }
 @keyframes bob { 50% { translate: 0 -12px; } }
 
-/* ---------- demo ---------- */
-.demo { padding-top: 12vh; padding-bottom: 12vh; display: flex; flex-direction: column; gap: 32px; }
-.demo-frame { position: relative; display: block; border-radius: 28px; overflow: hidden; border: 1px solid rgba(255,255,255,.18); box-shadow: 0 50px 100px -30px rgba(0,0,0,.85); }
-.demo-frame img { width: 100%; display: block; transition: transform 600ms; }
-.demo-frame:hover img { transform: scale(1.02); }
-.demo-frame .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; align-items: center; gap: 8px; padding: 16px 26px; border-radius: 999px;
-  background: var(--grass); color: var(--ink); font-weight: 700; font-size: 17px; box-shadow: 0 20px 40px -10px rgba(0,0,0,.6); }
-
 /* ---------- para quién ---------- */
 .who { padding-top: 22vh; padding-bottom: 14vh; display: flex; flex-direction: column; gap: 56px; }
 .who-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -170,7 +158,6 @@ h3 { font-size: 21px; line-height: 1.15; letter-spacing: -0.02em; }
   .float-obj { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pulse, .float-obj, .truck.moving, .scroll-hint, .rise { animation: none; }
-  .truck { transition: none; }
+  .pulse, .float-obj, .scroll-hint, .rise { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
 }
