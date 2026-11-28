@@ -1,7 +1,53 @@
 @import "tailwindcss";
 
+/* ───────── Design system Surco (Figma: Componentes 5-7 · Liquid Glass 0-1) ───────── */
+@theme {
+  /* marca */
+  --color-grass-500: #3ccb4e;
+  --color-grass-700: #14742b;
+  --color-ink-900: #0a0d0a;
+  /* estado del camino */
+  --color-ok: #1f9d47;
+  --color-warn: #e89b00;
+  --color-cut: #e0433f;
+  --color-water: #2f7df6;
+  --color-nino: #ff6b1a;
+  /* texto sobre vidrio oscuro: on-dark y on-dark/68. on-dark/46 sólo para íconos y bordes (como texto no llega a AA) */
+  --color-on-dark: #f4f7f2;
+
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* radios 10/16/24/32 + pill (rounded-full) */
+  --radius-chip: 10px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+  --radius-sheet: 32px;
+
+  --tracking-display: -0.03em;
+  --tracking-title: -0.02em;
+}
+
+/* Vidrio oscuro: paneles del HUD sobre el mapa */
+@utility glass-dark {
+  background: rgba(9, 13, 10, 0.5);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 36px rgba(0, 0, 0, 0.35);
+}
+
+/* Vidrio claro: controles chicos flotando sobre el mapa */
+@utility glass-clear {
+  background: rgba(9, 13, 10, 0.24);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
 :root { color-scheme: dark; }
-body { background: #0a0a0a; color: #fafafa; font-family: var(--font-geist-sans), system-ui, sans-serif; }
+body { background: var(--color-ink-900); color: var(--color-on-dark); font-family: var(--font-sans); }
 
 @layer components {
   .btn { @apply rounded-md bg-neutral-800/90 px-3 py-1.5 text-sm font-medium text-neutral-100 transition hover:bg-neutral-700 disabled:opacity-50; }
@@ -15,14 +61,10 @@ body { background: #0a0a0a; color: #fafafa; font-family: var(--font-geist-sans),
   .risk-critico { @apply bg-red-900 text-red-200; }
 }
 
-/* HUD Dark glass (Figma "Liquid Glass/Dark HUD"). Valentino: unificar con el design system de #9 */
+/* Alias del vidrio oscuro para Sim3D (Joaquín). Para código nuevo: `glass-dark rounded-panel`. */
 .hud {
-  background: rgba(9, 13, 10, 0.55);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 22px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 36px rgba(0, 0, 0, 0.35);
+  @apply glass-dark;
+  border-radius: var(--radius-panel);
 }
 .hud-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .cesium-viewer-bottom { opacity: 0.6; }
