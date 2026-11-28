@@ -1,6 +1,6 @@
 "use client";
 import { CloudRain, Send } from "lucide-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DayCell, KPI, PickupCard, shortDay } from "@/components/ui";
 import { FALLBACK_PRICES } from "@/lib/agro";
 import type { RoadStatus } from "@/lib/logistics";
@@ -22,6 +22,22 @@ export default function PanelDelDia() {
     return pickups.filter((p) => p.status === "programado" && !seen.has(p.lotId) && seen.add(p.lotId));
   }, [pickups]);
   const atRisk = pickups.filter((p) => p.status === "en_riesgo");
+
+  // reportes de la comunidad sobre el acceso de cada lote: el más grave va como etiqueta en la tarjeta del retiro
+  const [reports, setReports] = useState<{ roadId: number | null; status: string }[]>([]);
+  useEffect(() => {
+    const load = () => fetch("/api/reports").then((r) => r.json()).then((d) => setReports(d.reports ?? [])).catch(() => {});
+    load();
+    const t = setInterval(load, 30_000);
+    return () => clearInterval(t);
+  }, []);
+  const reportOf = (lotId: string) => {
+    const ids = new Set(lots.get(lotId)?.accessRoadIds ?? []);
+    const st = reports.filter((r) => r.roadId != null && ids.has(r.roadId)).map((r) => r.status);
+    return st.includes("intransitable") ? { status: "cortado" as const, label: "Reportado intransitable" }
+      : st.includes("complicado") ? { status: "riesgo" as const, label: "Reportado complicado" }
+      : st.includes("pasable") ? { status: "ok" as const, label: "Reportado pasable" } : undefined;
+  };
 
   // estado de la red por día: lluvia promedio y % de km de tierra bloqueados
   const network = useMemo(() => {
@@ -80,6 +96,7 @@ export default function PanelDelDia() {
             return (
               <PickupCard key={p.id} priority={i + 1} title={lot?.farm ?? p.lotId}
                 detail={`${lot?.name ?? ""} · ${lot?.dirtKm.toLocaleString("es-AR", { maximumFractionDigits: 1 })} km de tierra · ${fmtT(lot?.tonnes ?? 0)} t ${CROP[lot?.crop ?? ""] ?? lot?.crop ?? ""}`}
+                report={reportOf(p.lotId)}
                 cut={cut >= 0 ? { status: "cortado", label: `Se corta ${shortDay(dates[cut]).toLowerCase()}` } : { status: "ok", label: "Sin corte" }}
                 date={p.date} from={p.from} to={p.to} trucks={p.truckIds.length} movedByNino={p.movedByNino}
                 dest={p.destinationName?.replace("Puerto General San Martín", "Pto. Gral. San Martín")}

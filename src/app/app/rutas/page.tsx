@@ -1,7 +1,7 @@
 "use client";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MlMap, Marker } from "maplibre-gl";
-import { ChevronLeft, ChevronRight, Clock, Route as RouteIcon, Send, TriangleAlert } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Megaphone, Route as RouteIcon, Send, TriangleAlert } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -12,16 +12,22 @@ import { type RoadFeature, useSurco } from "../SurcoProvider";
 
 const Sim3D = dynamic(() => import("@/components/Sim3D"), { ssr: false });
 
+const ago = (iso: string) => {
+  const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  return m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`;
+};
+
 /** Figma "03 · Ruta del día": la ruta sugerida (sin tramos cortados) vs la más corta, para un camión y un día. */
 
 type Line = { type: "LineString"; coordinates: LngLat[] };
-type RouteOpt = { id: string; viaAccess: boolean; geometry: Line; km: number; durationMin: number; dirtKm: number; cutKm: number; riskKm: number; firstCutDate: string | null };
+type RouteReport = { id: number; status: "pasable" | "complicado" | "intransitable"; title: string; author: string; createdAt: string; confirms: number };
+type RouteOpt = { id: string; reports: RouteReport[]; viaAccess: boolean; geometry: Line; km: number; durationMin: number; dirtKm: number; cutKm: number; riskKm: number; firstCutDate: string | null };
 type RouteRes = {
   date: string;
   fallback: boolean;
   lot: { id: string; name: string; farm: string; lngLat: LngLat } | null;
   junction: LngLat | null;
-  access: { geometry: { type: "MultiLineString"; coordinates: LngLat[][] }; km: number; dirtKm: number; cutKm: number; riskKm: number; durationMin: number } | null;
+  access: { geometry: { type: "MultiLineString"; coordinates: LngLat[][] }; km: number; dirtKm: number; cutKm: number; riskKm: number; durationMin: number; reports: RouteReport[] } | null;
   base: { name: string; lngLat: LngLat; geometry: Line; km: number; durationMin: number } | null;
   destination: { id: string | null; name: string; lngLat: LngLat };
   recommended: RouteOpt;
@@ -116,16 +122,28 @@ export default function RutaDelDia() {
     return { leave, start, loaded, junction, arrive };
   }, [route, rec, pickup]);
 
-  const warning = useMemo(() => {
-    if (!rec) return null;
-    if (rec.cutKm > 0) return { tone: "cut" as const, text: `Hay ${km(rec.cutKm)} km cortados en el camino este día. Con lluvia no entra: mové el retiro a un día anterior.` };
-    if (rec.riskKm > 0) return { tone: "warn" as const, text: `${km(rec.riskKm)} km de tierra en riesgo: salí temprano y cargá primero, si llueve a la tarde se puede cortar.` };
-    if (rec.firstCutDate) {
-      const d = Math.round((new Date(rec.firstCutDate).getTime() - new Date(date).getTime()) / 864e5);
-      if (d <= 2) return { tone: "warn" as const, text: `El acceso de tierra se corta el ${shortDay(rec.firstCutDate).toLowerCase()}. Es la última ventana: que no se demore la carga.` };
+  // avisos de la ruta elegida: reportes de la comunidad (por semáforo) y el pronóstico, de más grave a menos
+  const warnings = useMemo(() => {
+    if (!rec) return [];
+    const out: { tone: "cut" | "warn" | "ok"; text: string }[] = [];
+    const clean = route?.alternatives.find((a) => a.id !== rec.id && !a.reports.some((r) => r.status === "intransitable"));
+    for (const r of rec.reports) {
+      const who = `${r.author}, ${ago(r.createdAt)}${r.confirms ? ` · ${r.confirms} lo confirman` : ""}`;
+      if (r.status === "intransitable")
+        out.push({ tone: "cut", text: `Reportado intransitable: "${r.title}" (${who}). ${clean ? "Tomá la otra ruta." : "No mandes el camión: mové el retiro hasta que lo marquen resuelto."}` });
+      else if (r.status === "complicado")
+        out.push({ tone: "warn", text: `Reportado complicado: "${r.title}" (${who}). Andá despacio y avisá al chofer; cargado puede quedarse.` });
+      else out.push({ tone: "ok", text: `Reportado pasable: "${r.title}" (${who}).` });
     }
-    return null;
-  }, [rec, date]);
+    if (rec.cutKm > 0) out.push({ tone: "cut", text: `Hay ${km(rec.cutKm)} km cortados en el camino este día. Con lluvia no entra: mové el retiro a un día anterior.` });
+    else if (rec.riskKm > 0) out.push({ tone: "warn", text: `${km(rec.riskKm)} km de tierra en riesgo: salí temprano y cargá primero, si llueve a la tarde se puede cortar.` });
+    else if (rec.firstCutDate) {
+      const d = Math.round((new Date(rec.firstCutDate).getTime() - new Date(date).getTime()) / 864e5);
+      if (d <= 2) out.push({ tone: "warn", text: `El acceso de tierra se corta el ${shortDay(rec.firstCutDate).toLowerCase()}. Es la última ventana: que no se demore la carga.` });
+    }
+    const rank = { cut: 0, warn: 1, ok: 2 };
+    return out.sort((a, b) => rank[a.tone] - rank[b.tone]);
+  }, [rec, date, route]);
 
   const waText = useMemo(() => {
     if (!route || !rec || !pickup || !times) return "";
@@ -138,10 +156,10 @@ export default function RutaDelDia() {
       route.access ? `Salí por ${km(route.access.km)} km de tierra hasta el asfalto (${hhmm(times.junction)})` : "",
       `Descarga en ${route.destination.name}, llegada ~${hhmm(times.arrive)}`,
       `${km(rec.km)} km · ${dur(rec.durationMin)} · ${km(rec.dirtKm)} km de tierra${rec.cutKm > 0 ? ` · ${km(rec.cutKm)} km CORTADOS` : " · sin tramos cortados"}`,
-      warning ? `Ojo: ${warning.text}` : "",
+      ...warnings.filter((w) => w.tone !== "ok").map((w) => `Ojo: ${w.text}`),
       `Mapa: ${gmaps}`,
     ].filter(Boolean).join("\n");
-  }, [route, rec, pickup, times, truck, activeTruck, lot, warning]);
+  }, [route, rec, pickup, times, truck, activeTruck, lot, warnings]);
 
   return (
     <>
@@ -224,12 +242,14 @@ export default function RutaDelDia() {
               </ol>
             )}
 
-            {warning && (
-              <div className={`flex gap-2.5 rounded-card border px-3.5 py-3 text-[13px] leading-snug ${warning.tone === "cut" ? "border-cut/55 bg-cut/12" : "border-warn/55 bg-warn/12"}`} role="note">
-                <TriangleAlert size={16} className={`mt-0.5 shrink-0 ${warning.tone === "cut" ? "text-cut" : "text-warn"}`} aria-hidden />
-                <p>{warning.text}</p>
+            {warnings.map((w) => (
+              <div key={w.text} role="note"
+                className={`flex gap-2.5 rounded-card border px-3.5 py-3 text-[13px] leading-snug ${w.tone === "cut" ? "border-cut/55 bg-cut/12" : w.tone === "warn" ? "border-warn/55 bg-warn/12" : "border-grass-500/45 bg-grass-500/10"}`}>
+                {w.tone === "ok" ? <Megaphone size={16} className="mt-0.5 shrink-0 text-grass-500" aria-hidden />
+                  : <TriangleAlert size={16} className={`mt-0.5 shrink-0 ${w.tone === "cut" ? "text-cut" : "text-warn"}`} aria-hidden />}
+                <p>{w.text}</p>
               </div>
-            )}
+            ))}
 
             <div className="mt-auto flex flex-col gap-2 pt-1">
               {client && lot && (
@@ -261,7 +281,9 @@ export default function RutaDelDia() {
 
 function RouteCard({ title, opt, alt = false, selected, onSelect }: { title: string; opt: RouteOpt; alt?: boolean; selected: boolean; onSelect: () => void }) {
   const accent = selected;
-  const pill = opt.cutKm > 0 ? { status: "cortado" as const, label: "Cortada hoy" }
+  const pill = opt.reports.some((r) => r.status === "intransitable") ? { status: "cortado" as const, label: "Reportada intransitable" }
+    : opt.cutKm > 0 ? { status: "cortado" as const, label: "Cortada hoy" }
+    : opt.reports.some((r) => r.status === "complicado") ? { status: "riesgo" as const, label: "Reportada complicada" }
     : opt.firstCutDate ? { status: "riesgo" as const, label: `Corta ${shortDay(opt.firstCutDate).toLowerCase()}` }
     : { status: "ok" as const, label: "Sin corte" };
   return (

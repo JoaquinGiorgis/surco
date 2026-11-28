@@ -21,6 +21,8 @@ export interface PickupCardProps {
   detail: string;
   /** corte del acceso: <StatusPill status label="Corta jue" /> */
   cut?: { status: RoadStatus; label: string };
+  /** reporte de la comunidad sobre el acceso: "Reportado intransitable" */
+  report?: { status: RoadStatus; label: string };
   date: string; // YYYY-MM-DD
   from: string; // HH:MM o "—"
   to: string;
@@ -32,7 +34,7 @@ export interface PickupCardProps {
 }
 
 /** Figma "Card/Retiro". Los datos salen de /api/schedule + /api/fleet. */
-export function PickupCard({ priority, title, detail, cut, date, from, to, trucks, dest, onClick }: PickupCardProps) {
+export function PickupCard({ priority, title, detail, cut, report, date, from, to, trucks, dest, onClick }: PickupCardProps) {
   const slot = pickupWindow(from, to);
   const Tag = onClick ? "button" : "article";
   return (
@@ -46,6 +48,7 @@ export function PickupCard({ priority, title, detail, cut, date, from, to, truck
         )}
         <span className="text-[17px] font-bold tracking-title text-on-dark">{title}</span>
         {cut && <StatusPill status={cut.status} label={cut.label} />}
+        {report && <StatusPill status={report.status} label={report.label} />}
       </div>
       <p className="mt-1.5 text-[13px] text-on-dark/68">{detail}</p>
       <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[13px] text-on-dark/80">

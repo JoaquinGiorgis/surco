@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { sql } from "@/lib/db";
 import type { LngLat, Scenario } from "@/lib/logistics";
+import { ACTIVE, ensureTable } from "@/lib/reports";
 
 /**
  * GET /api/route?lot=lote-1&to=lng,lat|dest=puerto-timbues&date=YYYY-MM-DD&scenario=nino|base
@@ -150,6 +151,22 @@ async function lotAccess(lotId: string, scenario: Scenario) {
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
+export type RouteReport = { id: number; status: "pasable" | "complicado" | "intransitable"; title: string; author: string; createdAt: string; confirms: number };
+
+/** Reportes activos de la comunidad sobre una traza (a menos de 80 m) o sobre los tramos indicados. */
+async function reportsNear(geometry: unknown, roadIds: number[] = []): Promise<RouteReport[]> {
+  await ensureTable();
+  const rows = await q(
+    `SELECT id, status, title, author, created_at, confirms FROM road_reports
+     WHERE ${ACTIVE} AND (road_id = ANY($2::bigint[])
+       OR ST_DWithin(ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography, ST_SetSRID(ST_GeomFromGeoJSON($1), 4326)::geography, 80))
+     ORDER BY CASE status WHEN 'intransitable' THEN 0 WHEN 'complicado' THEN 1 ELSE 2 END, created_at DESC`,
+    [JSON.stringify(geometry), roadIds],
+  ).catch(() => []);
+  return rows.map((r) => ({ id: Number(r.id), status: r.status as RouteReport["status"], title: r.title as string, author: r.author as string, createdAt: new Date(r.created_at as string).toISOString(), confirms: Number(r.confirms) }));
+}
+const countOf = (rs: RouteReport[], s: RouteReport["status"]) => rs.filter((r) => r.status === s).length;
+
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const scenario = (sp.get("scenario") === "base" ? "base" : "nino") as Scenario;
@@ -198,7 +215,11 @@ export async function GET(req: NextRequest) {
     const candidates = [
       ...viaJunction.routes.map((r) => ({ r, viaAccess: !!access })),
     ];
-    const stats = await Promise.all(candidates.map((c) => lineStats(c.r.geometry, scenario)));
+    const [stats, routeReports, accessReports] = await Promise.all([
+      Promise.all(candidates.map((c) => lineStats(c.r.geometry, scenario))),
+      Promise.all(candidates.map((c) => reportsNear(c.r.geometry))),
+      access?.geometry ? reportsNear(access.geometry, access.ids) : Promise.resolve([] as RouteReport[]),
+    ]);
 
     const options = candidates.map(({ r, viaAccess }, i) => {
       const s = stats[i];
@@ -212,7 +233,10 @@ export async function GET(req: NextRequest) {
       const allDates = [...new Set([...s.days.map((d) => d.date), ...(plus?.days.map((d) => d.date) ?? [])])].sort();
       const firstCutDate = allDates.find((d) => d >= date! && dayRisk(d).cutKm > 0.05) ?? null;
       const accessKm = plus ? plus.km : 0;
+      // lo que reportó la comunidad sobre esta traza (y el acceso del lote, si pasa por ahí)
+      const reports = [...(plus ? accessReports : []), ...routeReports[i]].filter((r, k, all) => all.findIndex((x) => x.id === r.id) === k);
       return {
+        reports,
         id: `r${i}`,
         viaAccess,
         geometry: r.geometry,
@@ -227,7 +251,10 @@ export async function GET(req: NextRequest) {
     });
     // dedupe por km+duración (OSRM a veces repite)
     const uniq = options.filter((o, i) => options.findIndex((x) => x.km === o.km && x.durationMin === o.durationMin) === i);
-    const recommended = [...uniq].sort((a, b) => a.cutKm - b.cutKm || a.durationMin - b.durationMin)[0];
+    // sugerida: primero la que no tiene reportes de intransitable, después menos km cortados, menos reportes de complicado y menos tiempo
+    const recommended = [...uniq].sort((a, b) =>
+      countOf(a.reports, "intransitable") - countOf(b.reports, "intransitable") || a.cutKm - b.cutKm
+      || countOf(a.reports, "complicado") - countOf(b.reports, "complicado") || a.durationMin - b.durationMin)[0];
     const shortest = [...uniq].sort((a, b) => a.km - b.km || a.durationMin - b.durationMin)[0];
 
     return Response.json({
@@ -236,7 +263,7 @@ export async function GET(req: NextRequest) {
       lot: access ? { id: access.lot.id, name: access.lot.name, farm: access.lot.farm, lngLat: access.centroid } : null,
       junction: access && access.ids.length ? access.junction : null,
       access: access?.geometry
-        ? { geometry: access.geometry, km: r1(access.km), dirtKm: r1(access.dirtKm), cutKm: r1(accessDay(date).cutKm), riskKm: r1(accessDay(date).riskKm), durationMin: Math.round((access.km / 25) * 60) }
+        ? { geometry: access.geometry, km: r1(access.km), dirtKm: r1(access.dirtKm), cutKm: r1(accessDay(date).cutKm), riskKm: r1(accessDay(date).riskKm), durationMin: Math.round((access.km / 25) * 60), reports: accessReports }
         : null,
       base: baseLngLat && baseLeg
         ? { name: base.name as string, lngLat: baseLngLat, geometry: baseLeg.routes[0].geometry, km: r1(baseLeg.routes[0].distance / 1000), durationMin: Math.round((baseLeg.routes[0].duration / 60) * TRUCK_FACTOR) }
