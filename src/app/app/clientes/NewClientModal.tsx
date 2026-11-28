@@ -168,7 +168,7 @@ export default function NewClientModal({ onClose }: { onClose: () => void }) {
         className="glass-dark grid h-[min(680px,100%)] w-full max-w-[1040px] grid-cols-1 overflow-hidden rounded-sheet bg-ink-900/70 md:grid-cols-[1fr_400px]">
         {/* mapa */}
         <div className="relative min-h-[280px]">
-          <div ref={el} className="absolute inset-0" />
+          <div className="absolute inset-0"><div ref={el} className="h-full w-full" /></div>
           <div className="glass-clear absolute left-4 top-4 flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] font-bold">
             {mode === "dibujo"
               ? <><Pencil size={13} className="text-grass-500" aria-hidden />{closed ? "Lote cerrado" : "Click en cada esquina · doble click para cerrar"}</>

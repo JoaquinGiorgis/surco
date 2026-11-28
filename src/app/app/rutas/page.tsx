@@ -319,5 +319,5 @@ function RouteMap({ roads, day, route }: { roads: RoadFeature[]; day: number; ro
     });
   }, [route, ready]);
 
-  return <div ref={el} className="pointer-events-auto absolute inset-0 z-0" />;
+  return <div className="pointer-events-auto absolute inset-0 z-0"><div ref={el} className="h-full w-full" /></div>;
 }
