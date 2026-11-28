@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ElNinoChip, Logo, NavItem } from "@/components/ui";
+import LotSheet from "./LotSheet";
 import { SurcoProvider, useSurco } from "./SurcoProvider";
 
 const AppMap = dynamic(() => import("./AppMap"), { ssr: false });
@@ -50,6 +51,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <TopBar oni={summary?.oni ?? null} />
 
       <main className="pointer-events-none absolute inset-0 z-10">{children}</main>
+      <LotSheet />
 
       {/* la app de transportista es de escritorio: en pantallas chicas mandamos a la landing o al flujo del productor */}
       <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-ink-900/92 px-8 text-center backdrop-blur lg:hidden">
