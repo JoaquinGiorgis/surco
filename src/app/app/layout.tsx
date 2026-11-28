@@ -3,6 +3,7 @@ import { Box, CalendarDays, Map as MapIcon, Route, Sparkles, Users } from "lucid
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Component } from "react";
 import { ElNinoChip, Logo, NavItem } from "@/components/ui";
 import LotSheet from "./LotSheet";
 import { SurcoProvider, useSurco } from "./SurcoProvider";
@@ -27,13 +28,25 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   );
 }
 
+class MapBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(e: unknown) { console.error("Mapa:", e); }
+  render() {
+    return this.state.failed
+      ? <div className="absolute inset-0 bg-[url(/landing/bg-1-seco.webp)] bg-cover bg-center opacity-40" aria-hidden />
+      : this.props.children;
+  }
+}
+
 function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { fleet, summary } = useSurco();
   // el plan IA muestra cuántas acciones urgentes hay
   return (
     <div className="fixed inset-0 overflow-hidden bg-ink-900 text-on-dark">
-      <AppMap />
+      {/* si el mapa falla (WebGL, worker, tiles), el resto de la app se sigue viendo */}
+      <MapBoundary><AppMap /></MapBoundary>
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(6,9,7,.55),rgba(6,9,7,0)_35%,rgba(6,9,7,0)_65%,rgba(6,9,7,.5))]" />
 
       <aside className="glass-dark absolute bottom-4 left-4 top-4 z-20 flex w-[232px] flex-col gap-1 rounded-panel px-3 pb-4 pt-5">
@@ -67,18 +80,10 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function TopBar({ oni }: { oni: number | null }) {
-  const { scenario, setScenario, summary } = useSurco();
+  const { summary } = useSurco();
   return (
     <div className="absolute left-[264px] right-[412px] top-5 z-20 flex flex-wrap items-center gap-2.5">
       <ElNinoChip oni={oni} />
-      <div className="glass-clear flex rounded-full p-1" role="radiogroup" aria-label="Escenario de lluvia">
-        {([["nino", "Réplica El Niño · abr 2024"], ["base", "Pronóstico real"]] as const).map(([s, l]) => (
-          <button key={s} role="radio" aria-checked={scenario === s} onClick={() => setScenario(s)}
-            className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold transition ${scenario === s ? (s === "nino" ? "bg-nino text-ink-900" : "bg-grass-500 text-ink-900") : "text-on-dark/80 hover:text-on-dark"}`}>
-            {l}
-          </button>
-        ))}
-      </div>
       {summary && <span className="hidden text-[12px] text-on-dark/60 xl:inline">Actualizado {new Date(summary.at).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span>}
     </div>
   );
