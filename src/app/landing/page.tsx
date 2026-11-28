@@ -100,7 +100,7 @@ export default function Landing() {
 
       <header className="top">
         <div className="top-row">
-          <Link href="/landing" className="logo"><span className="dot" />surco</Link>
+          <Link href="/landing" className="logo"><img src="/brand/isotipo.svg" alt="" width={30} height={30} />surco</Link>
           <nav className="links"><a href="#problema">Problemas</a><a href="#como">Cómo funciona</a><a href="#demo">Demo</a></nav>
           <Link href="/3d" className="btn btn-primary btn-sm">Entrar a la demo <ArrowRight size={15} /></Link>
         </div>
@@ -264,7 +264,7 @@ export default function Landing() {
       </main>
 
       <footer className="foot">
-        <span><span className="dot" /> surco · Hecho en Rosario · Aleph Hackathon 2026</span>
+        <span><img src="/brand/isotipo.svg" alt="" width={14} height={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 6 }} />surco · Hecho en Rosario · Aleph Hackathon 2026</span>
         <span>Datos: OpenStreetMap · Open-Meteo (ERA5) · NOAA · BCR · Esri · Google</span>
       </footer>
       <Reveal />
