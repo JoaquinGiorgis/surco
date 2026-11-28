@@ -109,7 +109,7 @@ export function producerPort(port: PortData, destId: string | null, destName: st
       change30d: Math.round((last.m - monthAgo.m) * 100) / 100,
       peak, live: port.live,
     },
-    wave,
+    wave: wave ? { ...wave, ...waveOutlook(wave) } : null,
   };
 }
 
