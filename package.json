@@ -10,7 +10,8 @@
     "postinstall": "node scripts/copy-cesium.mjs",
     "typecheck": "tsc --noEmit",
     "db:refresh": "node --env-file=.env.local --import tsx scripts/refresh.ts",
-    "db:seed": "python3 db/build_seed.py && psql \"$DATABASE_URL_UNPOOLED\" -f db/seed.sql -f db/places_osm.sql"
+    "db:seed": "python3 db/build_seed.py && psql \"$DATABASE_URL_UNPOOLED\" -f db/seed.sql -f db/places_osm.sql",
+    "test": "node --import tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
