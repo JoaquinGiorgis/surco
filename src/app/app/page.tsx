@@ -85,10 +85,7 @@ export default function PanelDelDia() {
       <section className="glass-dark pointer-events-auto absolute bottom-4 right-4 top-4 flex w-[380px] flex-col gap-3.5 overflow-y-auto rounded-panel px-5 pb-4 pt-5" aria-label="Retiros recomendados">
         <div className="flex items-center gap-2">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-grass-500">Retiros recomendados · semana</p>
-          {storm ? (
-            <span className="ml-auto whitespace-nowrap rounded-full bg-warn/20 px-2 py-0.5 text-[10.5px] font-semibold text-warn"
-              title={`Pronóstico real de Open-Meteo + ${storm.mm} mm de prueba el ${shortDay(storm.date).toLowerCase()} (demo)`}>Real + tormenta de prueba</span>
-          ) : (
+          {!storm && (
             <span className="ml-auto whitespace-nowrap rounded-full bg-grass-500/15 px-2 py-0.5 text-[10.5px] font-semibold text-grass-500" title="Open-Meteo, próximos 16 días">Pronóstico real</span>
           )}
         </div>
